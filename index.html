@@ -577,11 +577,12 @@ class P2PSocket extends EventTarget{
   if(!BR.remote){setTimeout(fail,0);return}
   const target=BRP+BR.remote.replace('-','').toLowerCase();
   brPeer().then(p=>{const c=p.connect(target,{label:'wisp',serialization:'raw',reliable:true});this.c=c;
-   const to=setTimeout(()=>{if(this.readyState===0){BR.state='error';brEmit();try{c.close()}catch(e){}fail()}},15000);
+   const to=setTimeout(()=>{if(this.readyState===0){BR.state='error';brEmit();try{c.close()}catch(e){}fail()}},10000);
    const pe=e=>{if(e.type==='peer-unavailable'&&String(e.message).includes(target)){clearTimeout(to);p.off('error',pe);BR.state='offline';brEmit();fail()}};p.on('error',pe);
    c.on('open',()=>{clearTimeout(to);p.off('error',pe);this.readyState=1;BR.state='ready';brEmit();this._ev('open',new Event('open'))});
-   c.on('data',d=>{if(!(d instanceof ArrayBuffer))d=d.buffer?d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength):d;this._ev('message',new MessageEvent('message',{data:d}))});
-   c.on('close',()=>this._closed());c.on('error',fail)}).catch(()=>{BR.state='error';brEmit();fail()})}
+   c.on('data',d=>{this.got=true;if(!(d instanceof ArrayBuffer))d=d.buffer?d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength):d;this._ev('message',new MessageEvent('message',{data:d}))});
+   const early=()=>{if(this.readyState===0||!this.got){clearTimeout(to);p.off('error',pe);BR.state='error';brEmit()}};
+   c.on('close',()=>{early();this._closed()});c.on('error',()=>{early();fail()})}).catch(()=>{BR.state='error';brEmit();fail()})}
  _ev(type,ev){this.dispatchEvent(ev);const h=this['on'+type];if(typeof h==='function')h.call(this,ev)}
  _closed(){if(this.readyState===3)return;this.readyState=3;this._ev('close',new CloseEvent('close',{code:1006}))}
  send(d){if(this.readyState===1)this.c.send(d)}
@@ -1243,8 +1244,8 @@ browser:{name:'Mado ブラウザー',ic:IC.browser,w:1000,h:640,init(b,w,arg){
  // ブリッジにつながらないときの専用画面（web フォルダー版）
  function brDown(t){t.fr=null;t.ld=false;t.title='ブリッジにつながりません';if(t===cur)bar(1);
   t.view.innerHTML=`<div class="ip brdown" style="max-width:520px;padding-top:48px"><div style="font-size:44px;color:var(--acc,#2563eb)">${BRIDGE_IC}</div><h2>ブリッジにつながりません</h2>
-  <p class="note">サーバーの PC で P2P ブリッジがオフになっているか、Mado Server が動いていません。</p>
-  <ol style="margin:14px 0 0;padding-left:1.3em;line-height:1.9;font-size:13px"><li>サーバーの PC で Mado Server を起動する</li><li>その PC で Mado OS（http://localhost:8080/）を開き、設定 → システム の P2P ブリッジを「オンにする」</li><li>コードを作り直したときは、下の「コードを変える」から入れ直す</li></ol>
+  <p class="note">${BR.state==='offline'?'ブリッジコードが間違っているか、サーバーの PC で P2P ブリッジがオフ、または Mado Server が動いていません。コードは、サーバーの PC の 設定 → システム か、サーバーの黒い画面で確認できます。':'サーバーの PC は見つかりましたが、つながりませんでした。ネットワークの制限（学校や会社の Wi-Fi など）か、同時に使える台数（12 台）がいっぱいの可能性があります。少し待ってから試すか、別のネットワークで試してください。'}</p>
+  <ol style="margin:14px 0 0;padding-left:1.3em;line-height:1.9;font-size:13px"><li>サーバーの PC で Mado Server を起動する</li><li>その PC で Mado OS（http://localhost:8080/）を開き、設定 → システム の P2P ブリッジを「オンにする」</li><li>コードが違うときや、作り直したときは、下の「コードを変える」から入れ直す</li></ol>
   <p class="note" style="margin-top:12px">今のコード: <b style="letter-spacing:.06em">${esc(BR.remote||'未設定')}</b></p>
   <div style="display:flex;gap:8px;margin-top:16px"><button class="btn pri" data-bd="retry">もう一度試す</button><button class="btn out" data-bd="code">コードを変える</button></div></div>`;
   $('[data-bd=retry]',t.view).onclick=()=>load(t);
