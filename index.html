@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mado OS</title>
-<meta name="claude:search" content="ブラウザで動くWindows風のwebOS。デスクトップ、タスクバー、スタートメニュー、ドラッグやリサイズができるウィンドウを持ち、独自ブラウザー、ファイル管理、メモ帳、電卓、ペイント、ターミナルが動く。.bat・.vbs・.js・.ps1 のスクリプトや .reg・.lnk・.zip を実行でき、DOS プログラムも DOSBox で動かせる。Web OS、デスクトップ環境シミュレーター。">
+<meta name="claude:search" content="ブラウザで動くWindows風のwebOS。デスクトップ、タスクバー、スタートメニュー、ドラッグやリサイズができるウィンドウを持ち、独自ブラウザ、ファイル管理、メモ帳、電卓、ペイント、ターミナルが動く。.bat・.vbs・.js・.ps1 のスクリプトや .reg・.lnk・.zip を実行でき、DOS プログラムも DOSBox で動かせる。Web OS、デスクトップ環境シミュレーター。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2230%22 fill=%22%232e2622%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2224.5%22 fill=%22%235b86f0%22/%3E%3Ccircle cx=%2240%22 cy=%2235%22 r=%227.5%22 fill=%22%23ffd36b%22/%3E%3Cpath d=%22M23.5 8v48M40.5 8v48M8 25.5h48%22 stroke=%22%23fff%22 stroke-width=%222.6%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2224.5%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.4%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -43,7 +43,7 @@ svg.i{width:1em;height:1em;display:block}
 <style>
 #desk{position:absolute;inset:0 0 48px 0;display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,96px);grid-auto-columns:88px;gap:4px;padding:10px;align-content:start}
 .di{display:grid;justify-items:center;align-content:start;gap:4px;padding:6px 2px;border-radius:6px;border:1px solid transparent;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);font-size:12px;text-align:center;cursor:default}
-.di .ic{font-size:40px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.di .ic{height:1em;line-height:1;display:grid;place-items:center;font-size:40px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
 .di span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-all}
 .di:hover{background:rgba(255,255,255,.14)}
 .marq{position:fixed;z-index:9700;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 20%,transparent);pointer-events:none;border-radius:2px}.di.sel{background:rgba(120,170,255,.3);border-color:rgba(160,200,255,.6)}
@@ -86,7 +86,7 @@ svg.i{width:1em;height:1em;display:block}
 #bar{position:absolute;left:0;right:0;bottom:0;height:48px;z-index:9500;background:var(--bar);backdrop-filter:blur(30px) saturate(1.5);-webkit-backdrop-filter:blur(30px) saturate(1.5);border-top:1px solid var(--line);display:flex;align-items:center;padding:0 8px}
 #tasks{position:absolute;left:50%;top:4px;transform:translateX(-50%);max-width:calc(100% - 340px);display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 #tray{margin-left:auto}
-@media(max-width:560px){#tasks{max-width:calc(100% - 150px)}}
+@media(max-width:560px){#tasks{max-width:calc(100% - 96px);left:6px;transform:none}.tbi{width:40px}#cd{display:none}}
 .tbi{position:relative;width:44px;height:40px;flex:none;border:0;border-radius:6px;background:none;display:grid;place-items:center;font-size:24px;transition:background .15s}
 .tbi.new{animation:fadeUp .25s cubic-bezier(.2,.8,.2,1)}
 .tbi svg{transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
@@ -153,11 +153,11 @@ svg.i{width:1em;height:1em;display:block}
 .ex nav button:hover,.ex nav button.on{background:var(--hov)}
 .ex main{flex:1;overflow:auto;padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px;align-content:start}
 .fi{display:grid;justify-items:center;gap:4px;padding:8px 4px;border-radius:6px;border:1px solid transparent;font-size:12px;text-align:center;word-break:break-all}
-.fi .ic{font-size:40px}.fi:hover{background:var(--hov)}.fi.sel{background:color-mix(in srgb,var(--acc) 18%,transparent);border-color:color-mix(in srgb,var(--acc) 50%,transparent)}
+.fi{align-content:start}.fi .ic{font-size:40px;height:1em;line-height:1;display:grid;place-items:center}.fi:hover{background:var(--hov)}.fi.sel{background:color-mix(in srgb,var(--acc) 18%,transparent);border-color:color-mix(in srgb,var(--acc) 50%,transparent)}
 .addr{flex:1;min-width:140px}
 .stat{padding:4px 12px;font-size:12px;color:var(--mute);border-top:1px solid var(--line);flex:none}
 .empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:40px 0}
-@media(max-width:600px){.ex nav{width:52px}.ex nav span{display:none}}
+@media(max-width:600px){.ex nav{width:52px}.ex nav button>span:not(:first-child){display:none}.ex nav button{justify-content:center}.tool .lb{display:none}.tool .addr{width:auto!important;flex:1 1 60px!important}}
 textarea.np{flex:1;border:0;resize:none;padding:12px 14px;background:light-dark(#fff,#1b1c21);font:14px/1.6 "Noto Sans JP",ui-monospace,monospace;outline:none;user-select:text}
 .calc{flex:1;display:grid;grid-template-rows:auto 1fr;padding:8px;gap:8px}
 .calc .disp{text-align:right;padding:8px 10px}.calc .disp small{display:block;color:var(--mute);min-height:20px}.calc .disp b{font-size:40px;font-weight:500;word-break:break-all;line-height:1.2}
@@ -174,7 +174,7 @@ textarea.np{flex:1;border:0;resize:none;padding:12px 14px;background:light-dark(
 .card p{margin:0;color:var(--mute);font-size:12px}
 .sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:32px;height:32px;border-radius:50%;border:2px solid transparent}.sw button.on{border-color:var(--ink)}
 .wps{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-bottom:12px}.wps button{aspect-ratio:16/10;border-radius:8px;border:3px solid transparent;background-size:cover}.wps button.on{border-color:var(--acc)}
-@media(max-width:600px){.set nav{width:56px}.set nav span{display:none}.set main{padding:12px}}
+@media(max-width:600px){.set nav{width:56px}.set nav button>span:not(:first-child){display:none}.set nav button{justify-content:center}.set main{padding:12px}}
 .tm{flex:1;overflow:auto}.tm table{width:100%;border-collapse:collapse;font-size:13px}.tm th,.tm td{text-align:left;padding:7px 12px;border-bottom:1px solid var(--line)}.tm th{font-weight:500;color:var(--mute);position:sticky;top:0;background:var(--win)}
 .tm tr.sel td{background:color-mix(in srgb,var(--acc) 15%,transparent)}
 .paint{flex:1;display:flex;flex-direction:column;min-height:0}.paint .cv{flex:1;overflow:auto;background:light-dark(#e4e6eb,#111)}.paint canvas{background:#fff;display:block;margin:12px;touch-action:none;box-shadow:0 1px 4px rgba(0,0,0,.2);cursor:crosshair}
@@ -286,6 +286,8 @@ Object.assign(IC,{media:sv('<path d="M7 3h13l6 6v20H7z" fill="#fff" stroke="#9aa
  dots:sv('<circle cx="16" cy="8" r="2" fill="currentColor"/><circle cx="16" cy="16" r="2" fill="currentColor"/><circle cx="16" cy="24" r="2" fill="currentColor"/>'),
  lock:lc('M10 14v-3a6 6 0 0 1 12 0v3M8 14h16v12H8z'),warn:lc('M16 5l12 21H4zM16 13v6M16 22.5v.5'),search:lc('M14 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM20 20l7 7'),
  plus:lc('M16 7v18M7 16h18'),info:lc('M16 28a12 12 0 1 0 0-24 12 12 0 0 0 0 24zM16 15v7M16 10v.5'),clock:lc('M16 28a12 12 0 1 0 0-24 12 12 0 0 0 0 24zM16 9v7l5 3'),ext:lc('M18 6h8v8M26 6L15 17M22 19v7H6V10h7'),
+ viewer:sv('<path d="M8 4h11l6 6v18H8z" fill="#fff" stroke="#64748b" stroke-width="1.4"/><path d="M19 4v6h6" fill="none" stroke="#64748b" stroke-width="1.4"/><path d="M11 20c2-3 4-4.5 5.5-4.5S20 17 22 20c-2 3-4 4.5-5.5 4.5S13 23 11 20z" fill="#2563eb"/><circle cx="16.5" cy="20" r="1.8" fill="#fff"/>'),
+ download:lc('M16 5v15M10 14l6 6 6-6M7 25h18'),
  mdx:sv('<rect x="4" y="4" width="24" height="24" rx="7" fill="#6d4aff"/><path d="M10 21.5V11l6 6.2 6-6.2v10.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>')});
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const noMo=()=>os.classList.contains('nomo');
@@ -294,11 +296,37 @@ const anim=(el,kf,o)=>{if(!noMo()&&el.animate)el.animate(kf,o)};
 /* ---------- storage / virtual FS ---------- */
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const dirNode=()=>({t:'d',c:{}});
+const WELCOME_OLD=['Mado OS へようこそ！（バージョン 1.0）\n\n■ 基本の操作\n・アイコンはダブルクリックで開きます\n・デスクトップやファイルを右クリックすると、メニューが出ます\n・何もないところからドラッグして囲むと、まとめて選べます\n・ウィンドウはタイトルバーをドラッグで移動、画面の端に寄せるとスナップします\n・タイトルバーをダブルクリックすると、最大化／元に戻します\n・ファイルを右クリック →「PC にダウンロード」で、本物の PC に保存できます\n・スマホでは、タップで開いて長押しでメニューが出ます\n\n■ おもなアプリ\n・Mado ブラウザ … インターネットを見ます。Mado Server（Local版）か P2P ブリッジで開くと、ほとんどのサイトが見られます\n・エクスプローラー … ファイルの管理。「取り込む」で PC のファイルを入れられます\n・ターミナル … コマンドを使います。「help」で一覧、「send PC名 メッセージ」でほかの Mado OS にメッセージを送れます\n・設定 … 壁紙や色、PC名、P2P ブリッジ\n\n■ 開けるファイル\n・PDF、Word・Excel・PowerPoint、Markdown、CSV、JSON、フォント … ファイル ビューアで表示\n・.bat .vbs .js .ps1 .reg .zip .html .hta、DOS のプログラム、画像、音楽・動画、プログラムのコードなど\n・大きなファイルも 1つ 2GB まで保存できます\n・Windows の .exe は実行できません\n\n■ 自分のアプリを作る\n・.mdx ファイルで Mado OS のアプリを作れます\n・作り方は「アプリ」フォルダーの「MDX の作り方.txt」を見てください\n','Mado OS へようこそ！（バージョン 1.0）\n\n■ 基本の操作\n・アイコンはダブルクリックで開きます\n・デスクトップやファイルを右クリックすると、メニューが出ます\n・何もないところからドラッグして囲むと、まとめて選べます\n・ウィンドウはタイトルバーをドラッグで移動、画面の端に寄せるとスナップします\n・タイトルバーをダブルクリックすると、最大化／元に戻します\n\n■ おもなアプリ\n・Mado ブラウザ … インターネットを見ます。Mado Server（Local版）か P2P ブリッジで開くと、ほとんどのサイトが見られます\n・エクスプローラー … ファイルの管理。「取り込む」で PC のファイルを入れられます\n・ターミナル … コマンドを使います。「help」で一覧、「send PC名 メッセージ」でほかの Mado OS にメッセージを送れます\n・設定 … 壁紙や色、PC名、P2P ブリッジ\n\n■ 開けるファイル\n・.bat .vbs .js .ps1 .reg .zip .html .hta、DOS のプログラム、画像、音楽・動画など\n・Windows の .exe は実行できません\n\n■ 自分のアプリを作る\n・.mdx ファイルで Mado OS のアプリを作れます\n・作り方は「アプリ」フォルダーの「MDX の作り方.txt」を見てください\n'];
+const WELCOME='Mado OS へようこそ！（バージョン 2.0）\n\n■ 基本の操作\n・アイコンはダブルクリックで開きます\n・デスクトップやファイルを右クリックすると、メニューが出ます\n・何もないところからドラッグして囲むと、まとめて選べます\n・ウィンドウはタイトルバーをドラッグで移動、画面の端に寄せるとスナップします\n・タイトルバーをダブルクリックすると、最大化／元に戻します\n・ファイルを右クリック →「PC にダウンロード」で、本物の PC に保存できます\n・スマホでは、タップで開いて長押しでメニューが出ます\n\n■ おもなアプリ\n・Mado ブラウザ … インターネットを見ます。Mado Server（Local版）か P2P ブリッジで開くと、ほとんどのサイトが見られます\n・エクスプローラー … ファイルの管理。「取り込む」で PC のファイルを入れられます\n・ターミナル … コマンドを使います。「help」で一覧、「send PC名 メッセージ」でほかの Mado OS にメッセージを送れます\n・設定 … 壁紙や色、PC名、P2P ブリッジ\n\n■ 開けるファイル\n・PDF、Word・Excel・PowerPoint、Markdown、CSV、JSON、フォント … ファイル ビューアで表示\n・.bat .vbs .js .ps1 .reg .zip .html .hta、DOS のプログラム、画像、音楽・動画、プログラムのコードなど\n・大きなファイルも 1つ 2GB まで保存できます\n・Windows の .exe は実行できません\n\n■ 自分のアプリを作る\n・.mdx ファイルで Mado OS のアプリを作れます\n・作り方は「アプリ」フォルダーの「MDX の作り方.txt」を見てください\n';
 const defFS=()=>{const r=dirNode();for(const n of['Desktop','Documents','Downloads','Pictures'])r.c[n]=dirNode();
- r.c.Desktop.c['はじめに.txt']={t:'f',d:'Mado OS へようこそ！\n\n・デスクトップを右クリックでメニュー\n・ウィンドウのタイトルバーをドラッグで移動、画面端に寄せるとスナップ\n・タイトルバーをダブルクリックで最大化\n・.mdx ファイルで自分のアプリを作れます（「アプリ」フォルダーの「MDX の作り方.txt」）\n',m:Date.now()};
+ r.c.Desktop.c['はじめに.txt']={t:'f',d:WELCOME,m:Date.now()};
  r.c.Documents.c['メモ.txt']={t:'f',d:'',m:Date.now()};return r};
 let FS=LS.get('mado.fs',null)||defFS();
-const MEM=new Map(); // path -> ArrayBuffer (session-only binaries)
+const MEM=new Map(); // path -> ArrayBuffer（読み込んだ中身のキャッシュ）
+/* ---- 大容量ストレージ（IndexedDB）: 画像・音楽・動画などの中身を、再起動しても残す。1ファイル 2GB まで ---- */
+const MAX_FILE=2*1024*1024*1024,INLINE_MAX=100*1024;
+const BLOBC=new Map(); // blob id -> Blob（ディスク上の中身。メモリーにはほとんど載らない）
+let blobDBP=null;
+function blobDB(){return blobDBP||(blobDBP=new Promise((ok,ng)=>{if(!window.indexedDB)return ng(Error('このブラウザでは大きなファイルを保存できません'));const q=indexedDB.open('mado-blobs',1);q.onupgradeneeded=()=>q.result.createObjectStore('b');q.onsuccess=()=>ok(q.result);q.onerror=()=>ng(q.error||Error('保存場所を開けませんでした'))}).catch(e=>{blobDBP=null;throw e}))}
+function blobTx(mode,fn){return blobDB().then(db=>new Promise((ok,ng)=>{const t=db.transaction('b',mode),st=t.objectStore('b');let out;const rq=fn(st);if(rq)rq.onsuccess=()=>{out=rq.result};t.oncomplete=()=>ok(out);t.onerror=()=>ng(t.error);t.onabort=()=>ng(t.error&&t.error.name==='QuotaExceededError'?Error('保存する場所が足りません'):t.error||Error('保存できませんでした'))}))}
+let persistAsked=false;
+async function blobPut(id,data){if(!persistAsked){persistAsked=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}const bl=data instanceof Blob?data:new Blob([data]);await blobTx('readwrite',st=>st.put(bl,id));BLOBC.set(id,bl)}
+async function blobGet(id){if(BLOBC.has(id))return BLOBC.get(id);const b=await blobTx('readonly',st=>st.get(id));if(b)BLOBC.set(id,b);return b||null}
+const newBlobId=()=>'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+// 中身をファイルに入れる（小さいものは仮想ディスクに直接、大きいものは大容量ストレージへ）
+function binNode(size){return{t:'f',sz:size,m:Date.now(),bin:1}}
+function storeBin(p,node,data){p=norm(p);if(data instanceof ArrayBuffer)MEM.set(p,data);else if(ArrayBuffer.isView(data))MEM.set(p,data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength));
+ const id=newBlobId();node.blob=id;saveFS();
+ return blobPut(id,data instanceof Blob?data:new Blob([data])).catch(e=>{toast(`「${base(p)}」を保存できませんでした: ${e.message}。このセッションの間だけ使えます`);if(get(p)===node){delete node.blob;saveFS()}})}
+// 使う前に中身を読み込む（opts.blob: Blob だけでよい＝動画など）
+async function ensureBin(p,opts={}){p=norm(p);const n=get(p);if(!n||n.t!=='f'||!n.bin||!n.blob)return true;if(MEM.has(p))return true;
+ const b=await blobGet(n.blob);if(!b)return false;if(opts.blob)return true;if(b.size>1.5e9){toast('ファイルが大きすぎて、この操作では読み込めません');return false}MEM.set(p,await b.arrayBuffer());return true}
+async function ensureTree(dir,limit=300e6){let total=0;const walk=async(d,depth)=>{const n=get(d);if(!n||n.t!=='d'||depth>3)return;for(const[k,c]of Object.entries(n.c)){const q=join(d,k);if(c.t==='d')await walk(q,depth+1);else if(c.bin&&c.blob&&!MEM.has(q)&&total+(c.sz||0)<limit){total+=c.sz||0;try{await ensureBin(q)}catch(e){}}}};await walk(dir,0)}
+function fileBlob(p){const n=get(p);if(!n||n.t!=='f')return null;if(n.blob&&BLOBC.has(n.blob))return BLOBC.get(n.blob);const b=fileBytes(p);return b?new Blob([b],{type:MIME[ext(p)]||''}):null}
+// どこからも使われなくなった中身を消す
+let gcT=0;
+function blobGC(){clearTimeout(gcT);gcT=setTimeout(async()=>{try{const used=new Set();(function walk(n){if(n.t==='d')Object.values(n.c).forEach(walk);else if(n.blob)used.add(n.blob)})(FS);
+ const keys=await blobTx('readonly',st=>st.getAllKeys());const dead=(keys||[]).filter(k=>!used.has(k));if(dead.length)await blobTx('readwrite',st=>{dead.forEach(k=>st.delete(k))});dead.forEach(k=>BLOBC.delete(k))}catch(e){}},800)}
 let warned=false;
 function saveFS(){if(!LS.set('mado.fs',FS)&&!warned){warned=true;toast('保存容量がいっぱいです。大きなファイルはこのセッションの間だけ保持されます。')}}
 const norm=p=>{const out=[];for(const s of p.split('/')){if(!s||s==='.')continue;if(s==='..')out.pop();else out.push(s)}return '/'+out.join('/')};
@@ -309,14 +337,14 @@ const base=p=>parts(p).pop()||'';
 const join=(a,b)=>norm(a+'/'+b);
 function uniq(dir,name){const d=get(dir);if(!d.c[name])return name;const m=name.match(/^(.*?)(\.[^.]*)?$/);let i=2;while(d.c[`${m[1]} (${i})${m[2]||''}`])i++;return `${m[1]} (${i})${m[2]||''}`}
 function mk(dir,name,node){const d=get(dir);if(!d||d.t!=='d')throw Error('フォルダーが見つかりません');name=uniq(dir,name);d.c[name]=node;saveFS();emit();return join(dir,name)}
-function rm(p){const d=get(parent(p));if(!d)return;delete d.c[base(p)];for(const k of[...MEM.keys()])if(k===norm(p)||k.startsWith(norm(p)+'/'))MEM.delete(k);saveFS();emit()}
+function rm(p){const d=get(parent(p));if(!d)return;delete d.c[base(p)];for(const k of[...MEM.keys()])if(k===norm(p)||k.startsWith(norm(p)+'/'))MEM.delete(k);saveFS();emit();blobGC()}
 function ren(p,nn){const d=get(parent(p));if(!nn||nn.includes('/')||d.c[nn])return false;d.c[nn]=d.c[base(p)];delete d.c[base(p)];const np=join(parent(p),nn);if(MEM.has(norm(p))){MEM.set(np,MEM.get(norm(p)));MEM.delete(norm(p))}saveFS();emit();return true}
-function writeText(p,txt){const n=get(p);if(n&&n.t==='f'){n.d=txt;n.m=Date.now();saveFS();emit();return p}return mk(parent(p),base(p),{t:'f',d:txt,m:Date.now()})}
+function writeText(p,txt){const n=get(p);if(n&&n.t==='f'){const was=n.blob;n.d=txt;n.m=Date.now();delete n.bin;delete n.blob;delete n.sz;MEM.delete(norm(p));saveFS();emit();if(was)blobGC();return p}return mk(parent(p),base(p),{t:'f',d:txt,m:Date.now()})}
 const ext=n=>(n.match(/\.([^.]+)$/)||[])[1]?.toLowerCase()||'';
-function iconFor(name,node){if(node.t==='d')return IC.folder;const e=ext(name);if(e==='mdx')return typeof mdxParse==='function'?mdxIc(mdxParse(node.d).meta,null):IC.mdx;const k=typeof kindOf==='function'?kindOf(name):null;if(k==='batch'||k==='wsh'||k==='vbs'||k==='ps')return IC.script;if(k==='reg')return IC.settings;if(k==='lnk')return IC.shortcut;if(k==='url'||k==='html')return IC.browser;if(k==='hta')return IC.wine;if(k==='zip')return IC.zip;if(['html','htm'].includes(e))return IC.browser;if(['txt','md','log','ini','json','js','css','bat','csv'].includes(e))return IC.txt;if(['png','jpg','jpeg','gif','webp','bmp'].includes(e))return IC.img;if(typeof mediaKind==='function'&&mediaKind(name))return IC.media;if(['exe','dll','com','msi'].includes(e))return IC.exe;return IC.file}
+function iconFor(name,node){if(node.t==='d')return IC.folder;const e=ext(name);if(e==='mdx')return typeof mdxParse==='function'?mdxIc(mdxParse(node.d).meta,null):IC.mdx;const k=typeof kindOf==='function'?kindOf(name):null;if(k==='batch'||k==='wsh'||k==='vbs'||k==='ps')return IC.script;if(k==='reg')return IC.settings;if(k==='lnk')return IC.shortcut;if(k==='url'||k==='html')return IC.browser;if(k==='hta')return IC.wine;if(k==='zip')return IC.zip;if(['html','htm'].includes(e))return IC.browser;if(['txt','md','log','ini','json','js','css','bat','csv'].includes(e))return IC.txt;if(['png','jpg','jpeg','gif','webp','bmp','svg','ico','avif'].includes(e))return IC.img;if(typeof VIEW_EXT!=='undefined'&&VIEW_EXT.includes(e))return IC.viewer;if(typeof mediaKind==='function'&&mediaKind(name))return IC.media;if(['exe','dll','com','msi'].includes(e))return IC.exe;return IC.file}
 const listeners=new Set();const emit=()=>listeners.forEach(f=>{try{f()}catch(e){}});
 const sizeOf=n=>n.t==='d'?Object.values(n.c).reduce((a,c)=>a+sizeOf(c),0):(n.sz||(n.d||'').length);
-const fmtB=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(1)+' MB';
+const fmtB=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':b<1073741824?(b/1048576).toFixed(1)+' MB':(b/1073741824).toFixed(2)+' GB';
 
 /* ---------- settings ---------- */
 const WALLS=[
@@ -348,8 +376,14 @@ function pickFiles(accept,multi=true){return new Promise(res=>{const i=document.
  const fin=v=>{if(done)return;done=true;removeEventListener('focus',onf);res(v);setTimeout(()=>{if(wasFull&&!document.fullscreenElement&&bootEl.style.display==='none')armFullRestore()},300)};
  const onf=()=>setTimeout(()=>fin(i.files&&i.files.length?[...i.files]:[]),600);
  i.onchange=()=>fin([...i.files]);i.addEventListener('cancel',()=>fin([]));setTimeout(()=>addEventListener('focus',onf),300);i.click()})}
-async function importFile(dir,f){const e=ext(f.name);if((f.type.startsWith('text')||['txt','md','json','js','jse','html','htm','css','ini','inf','log','bat','cmd','vbs','ps1','reg','url','csv','wsf'].includes(e))&&f.size<3e6){return mk(dir,f.name,{t:'f',d:decodeSmart(new Uint8Array(await f.arrayBuffer())),m:Date.now()})}
- const buf=await f.arrayBuffer();let node={t:'f',sz:f.size,m:Date.now(),bin:1};if(f.size<1.5e6&&f.type.startsWith('image')){node.d=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});node.bin=0}const p=mk(dir,f.name,node);MEM.set(p,buf);return p}
+async function importFile(dir,f){const e=ext(f.name);const TXT=['txt','md','markdown','mdx','json','js','jse','mjs','cjs','ts','tsx','jsx','html','htm','xhtml','hta','css','scss','less','ini','inf','cfg','conf','log','bat','cmd','vbs','ps1','reg','url','csv','tsv','wsf','xml','svg','yml','yaml','toml','py','rb','php','java','kt','c','h','cpp','hpp','cs','go','rs','swift','lua','sh','bash','zsh','sql','tex','srt','vtt','lrc','gitignore','env','properties','gradle','vue','svelte','tja','rtf','nfo'];
+ const BINX=['pdf','docx','xlsx','pptx','zip','exe','com','dll','msi','png','jpg','jpeg','gif','webp','bmp','ico','avif','mp3','wav','ogg','m4a','aac','flac','opus','mp4','webm','mov','mkv','ttf','otf','woff','woff2','7z','rar','gz','iso','bin'];
+ let isText=(f.type.startsWith('text')||TXT.includes(e))&&!(e==='svg'&&f.size>INLINE_MAX);
+ if(!isText&&f.size<3e6&&!BINX.includes(e)){const head=new Uint8Array(await f.slice(0,8192).arrayBuffer());isText=!head.includes(0)&&(()=>{try{new TextDecoder('utf-8',{fatal:true}).decode(head.subarray(0,Math.max(0,head.length-4)));return true}catch(x){return false}})()}
+ if(isText&&f.size<3e6){return mk(dir,f.name,{t:'f',d:decodeSmart(new Uint8Array(await f.arrayBuffer())),m:Date.now()})}
+ if(f.size>MAX_FILE){toast(`「${f.name}」は大きすぎます（1ファイル 2GB まで）`);return null}
+ if(f.size<=INLINE_MAX&&f.type.startsWith('image')){const d=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});return mk(dir,f.name,{t:'f',d,sz:f.size,m:Date.now()})}
+ const node=binNode(f.size),p=mk(dir,f.name,node);await storeBin(p,node,f);return p}
 
 /* ---------- window manager ---------- */
 const WM={z:100,id:0,wins:new Map(),active:null};
@@ -463,7 +497,7 @@ function drawFly(){const f=$('#fly');if(!flyKind)return;
   +row(IC.net,'インターネット',on?'接続済み':'接続されていません')
   +row(IC.pc,'このPCの名前',NET.user)
   +row(IC.user,'メッセージ（send）',NET.ready?'オンライン（ほかの Mado OS から受け取れます）':'接続していません')
-  +row(IC.browser,'ブラウザーのプロキシ',SJON===1?'Mado Server（このPC）':SJON===2?(BR.remote?'P2P ブリッジ（コード '+BR.remote+'）':'P2P ブリッジ（コード未設定）'):'使っていません')
+  +row(IC.browser,'ブラウザのプロキシ',SJON===1?'Mado Server（このPC）':SJON===2?(BR.remote?'P2P ブリッジ（コード '+BR.remote+'）':'P2P ブリッジ（コード未設定）'):'使っていません')
   +(SJON===1&&BR.srv?row(BRIDGE_IC,'P2P ブリッジ',BR.srv.on?`コード ${BR.srv.code}${BR.srv.links?' ・ '+BR.srv.links+' 台接続中':''}`:'オフ'):'')
   +`<button class="btn out" style="width:100%;margin-top:10px;justify-content:center" data-set>ネットワークの設定を開く</button>`;if(SJON===1&&!BR.srv)brSrv().then(()=>{if(flyKind==='net')drawFly()})}}
 $('#fly').onclick=e=>{const c=e.target.closest('[data-c]');if(c){const v=+c.dataset.c;calM=v?new Date(calM.getFullYear(),calM.getMonth()+v,1):null;drawFly()}if(e.target.closest('[data-set]')){closeFly();openApp('settings','sys')}};
@@ -482,6 +516,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();toggleStart(fals
 
 /* ---------- double click (mouse & touch) ---------- */
 function onDbl(root,sel,fn){let last={t:0,k:null,x:0,y:0};root.addEventListener('click',e=>{const it=e.target.closest(sel);if(!it||e.button!==0)return;const k=it.dataset.n??it.dataset.p??it.dataset.k,now=Date.now();
+ if(matchMedia('(pointer: coarse)').matches&&!e.ctrlKey&&!e.shiftKey&&!e.metaKey){last={t:0,k:null};fn(it,e);return}
  if(last.k===k&&now-last.t<500&&Math.abs(e.clientX-last.x)<12&&Math.abs(e.clientY-last.y)<12){last={t:0,k:null};fn(it,e)}else last={t:now,k,x:e.clientX,y:e.clientY}})}
 
 /* ---------- 範囲選択（ドラッグで四角く囲む） ---------- */
@@ -495,7 +530,7 @@ function marquee(area,itemSel,onChange){
   const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(box)box.remove();if(moved)area._marq=Date.now()};
   addEventListener('pointermove',mv);addEventListener('pointerup',up)})}
 function multiMenu(x,y,paths){menu(x,y,[{t:`${paths.length} 個の項目を開く`,ic:IC.folder,f:()=>paths.slice(0,20).forEach(p=>openPath(p))},'-',
- {t:`${paths.length} 個の項目を削除`,ic:IC.x,f:async()=>{if(await confirmDlg(`${paths.length} 個の項目を削除しますか？`,'削除'))paths.forEach(p=>get(p)&&rm(p))}}])}
+ {t:`${paths.length} 個の項目をダウンロード（zip）`,ic:IC.download,f:()=>downloadPaths(paths)},{t:`${paths.length} 個の項目を削除`,ic:IC.x,f:async()=>{if(await confirmDlg(`${paths.length} 個の項目を削除しますか？`,'削除'))paths.forEach(p=>get(p)&&rm(p))}}])}
 
 /* ---------- app rename ---------- */
 async function renameApp(k){const cur=(CFG.names&&CFG.names[k])||(DSHORT.find(x=>x[0]===k)||[])[1]||APPS[k].name;const v=await ask('新しい名前（空にすると元に戻ります）',cur,'変更');if(v==null)return;
@@ -503,9 +538,21 @@ async function renameApp(k){const cur=(CFG.names&&CFG.names[k])||(DSHORT.find(x=
  for(const w of WM.wins.values())if(w.app===k&&(w.title===cur||w.title===APPS[k].name))w.setTitle(appName(k));toast(v.trim()?`「${v.trim()}」に変更しました`:'元の名前に戻しました')}
 const appMenu=k=>[{t:'開く',ic:APPS[k].ic,f:()=>openApp(k)},'-',{t:'名前の変更',ic:IC.txt,f:()=>renameApp(k)},...(CFG.names&&CFG.names[k]?[{t:'元の名前に戻す',ic:IC.reload,f:()=>{delete CFG.names[k];applyCfg();renderDesk();renderBar();toast('元の名前に戻しました')}}]:[])];
 
+/* ---------- タッチ操作（スマホ・タブレット） ---------- */
+const COARSE=matchMedia('(pointer: coarse)');
+// 長押しで右クリック メニュー（長押しメニューが出ないブラウザ向け）
+let lpT=0,lpXY=null;
+document.addEventListener('touchstart',e=>{clearTimeout(lpT);if(e.touches.length!==1)return;const t=e.touches[0],el=e.target;lpXY=[t.clientX,t.clientY];
+ lpT=setTimeout(()=>{lpT=0;el.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:lpXY[0],clientY:lpXY[1]}))},560)},{passive:true});
+document.addEventListener('touchmove',e=>{const t=e.touches[0];if(lpXY&&t&&Math.hypot(t.clientX-lpXY[0],t.clientY-lpXY[1])>10)clearTimeout(lpT)},{passive:true});
+['touchend','touchcancel'].forEach(k=>document.addEventListener(k,()=>clearTimeout(lpT),{passive:true}));
+document.addEventListener('contextmenu',e=>{if(e.isTrusted)clearTimeout(lpT)},true);
+// 画面が狭くなったら（スマホ・回転）ウィンドウを全画面に
+addEventListener('resize',()=>{if(innerWidth<640)for(const w of WM.wins.values())if(!w.max&&!w.headless)maximize(w,true)});
+
 /* ---------- desktop ---------- */
 let deskFirst=true;
-const DSHORT=[['pc','PC'],['browser','Mado ブラウザー'],['notepad','メモ帳'],['term','ターミナル']];
+const DSHORT=[['pc','PC'],['browser','Mado ブラウザ'],['notepad','メモ帳'],['term','ターミナル']];
 function renderDesk(){const d=get('/Desktop');let n0=0;const st=()=>deskFirst?` style="--i:${n0++}"`:' style="animation:none"';$('#desk').innerHTML=DSHORT.map(([k,n])=>`<div class="di"${st()} data-k="${k}"><span class="ic">${APPS[k].ic}</span><span>${esc((CFG.names&&CFG.names[k])||n)}</span></div>`).join('')+Object.entries(d.c).map(([n,c])=>`<div class="di"${st()} data-p="${esc('/Desktop/'+n)}"><span class="ic">${iconFor(n,c)}</span><span>${esc(n)}</span></div>`).join('')}
 listeners.add(renderDesk);
 const desk=$('#desk');
@@ -524,11 +571,26 @@ desk.oncontextmenu=e=>{e.preventDefault();const i=e.target.closest('.di');
  if(i)return menu(e.clientX,e.clientY,appMenu(i.dataset.k));
  menu(e.clientX,e.clientY,[{t:'新しいフォルダー',ic:IC.folder,f:async()=>{const n=await ask('フォルダー名','新しいフォルダー','作成');if(n)mk('/Desktop',n,dirNode())}},{t:'新しいテキスト ドキュメント',ic:IC.txt,f:async()=>{const n=await ask('ファイル名','新しいテキスト ドキュメント.txt','作成');if(n)mk('/Desktop',n,{t:'f',d:'',m:Date.now()})}},{t:'ファイルを取り込む…',ic:IC.upload,f:async()=>{for(const f of await pickFiles())await importFile('/Desktop',f)}},'-',{t:'個人用設定',ic:IC.settings,f:()=>openApp('settings','look')},{t:'ターミナルで開く',ic:IC.term,f:()=>openApp('term','/Desktop')}])};
 desk.ondragover=e=>e.preventDefault();desk.ondrop=async e=>{e.preventDefault();for(const f of e.dataTransfer.files)await importFile('/Desktop',f)};
-function fileMenu(x,y,p,after){const n=get(p);menu(x,y,[{t:'開く',ic:iconFor(base(p),n),f:()=>openPath(p)},...(n.t==='f'?[{t:ext(p)==='mdx'?'メモ帳で編集':'メモ帳で開く',ic:IC.notepad,f:()=>openApp('notepad',p)}]:[]),...(ext(p)==='mdx'&&norm(parent(p))!=='/Apps'?[{t:'スタートメニューに追加',ic:IC.mdx,f:()=>{mkdirp('/Apps');const q=join('/Apps',base(p));if(get(q))return toast('同じ名前のアプリがスタートメニューにあります');writeText(q,scriptText(p)||'');toast('スタートメニューに追加しました')}}]:[]),...(n.t==='f'?mdxFileItems(p):[]),'-',{t:'名前の変更',ic:IC.txt,f:async()=>{const v=await ask('新しい名前',base(p),'変更');if(v&&!ren(p,v))toast('その名前は使えません')}},{t:'削除',ic:IC.x,f:async()=>{if(await confirmDlg(`「${base(p)}」を削除しますか？`,'削除'))rm(p)}},'-',{t:'プロパティ',ic:IC.settings,f:()=>toast(`${base(p)} — ${n.t==='d'?'フォルダー':'ファイル'}、${fmtB(sizeOf(n))}${n.m?'、更新 '+new Date(n.m).toLocaleString('ja-JP'):''}`)}])}
+function fileMenu(x,y,p,after){const n=get(p);menu(x,y,[{t:'開く',ic:iconFor(base(p),n),f:()=>openPath(p)},...(n.t==='f'?[{t:ext(p)==='mdx'?'メモ帳で編集':'メモ帳で開く',ic:IC.notepad,f:()=>openApp('notepad',p)}]:[]),...(ext(p)==='mdx'&&norm(parent(p))!=='/Apps'?[{t:'スタートメニューに追加',ic:IC.mdx,f:()=>{mkdirp('/Apps');const q=join('/Apps',base(p));if(get(q))return toast('同じ名前のアプリがスタートメニューにあります');writeText(q,scriptText(p)||'');toast('スタートメニューに追加しました')}}]:[]),...(n.t==='f'?mdxFileItems(p):[]),{t:n.t==='d'?'PC にダウンロード（zip）':'PC にダウンロード',ic:IC.download,f:()=>downloadPaths([p])},'-',{t:'名前の変更',ic:IC.txt,f:async()=>{const v=await ask('新しい名前',base(p),'変更');if(v&&!ren(p,v))toast('その名前は使えません')}},{t:'削除',ic:IC.x,f:async()=>{if(await confirmDlg(`「${base(p)}」を削除しますか？`,'削除'))rm(p)}},'-',{t:'プロパティ',ic:IC.settings,f:()=>openProps(p)}])}
 
-function openPath(p){const n=get(p);if(!n)return toast('見つかりません: '+p);if(n.t==='d')return openApp('explorer',p);const e=ext(p);if(e==='mdx')return openMdx(p);{const ap=CFG.assoc&&CFG.assoc[e];if(ap&&get(ap)?.t==='f')return openMdx(ap,{args:[norm(p)],grant:[norm(p)]})}
- const wk=kindOf(p);if(wk==='pe')return openPE(p);if(wk)return runWin(p);if(mediaKind(p))return openApp('media',p);if(['png','jpg','jpeg','gif','webp','bmp'].includes(e))return openApp('photos',p);
+function openPath(p){const n=get(p);if(!n)return toast('見つかりません: '+p);
+ if(n.t==='f'){const e=ext(p),tree=['html','htm','xhtml','hta','mdx','exe','com'].includes(e);
+  if(n.bin&&n.blob&&!MEM.has(norm(p))||tree&&!openPath._pre){const media=!!mediaKind(p)&&!(CFG.assoc&&CFG.assoc[e]);if((n.sz||0)>30e6)toast('読み込んでいます…');
+   (async()=>{const ok=await ensureBin(p,{blob:media});if(!ok)return toast('このファイルの中身が見つかりません。もう一度取り込んでください');if(tree)await ensureTree(parent(p));
+    if(media&&!MEM.has(norm(p)))return openApp('media',p);openPath._pre=true;try{openPathNow(p)}finally{openPath._pre=false}})().catch(er=>toast(er.message));return}}
+ return openPathNow(p)}
+function openPathNow(p){const n=get(p);if(!n)return toast('見つかりません: '+p);if(n.t==='d')return openApp('explorer',p);const e=ext(p);if(VIEW_EXT.includes(e)&&!(CFG.assoc&&CFG.assoc[e]))return openApp('viewer',p);if(e==='mdx')return openMdx(p);{const ap=CFG.assoc&&CFG.assoc[e];if(ap&&get(ap)?.t==='f')return openMdx(ap,{args:[norm(p)],grant:[norm(p)]})}
+ const wk=kindOf(p);if(wk==='pe')return openPE(p);if(wk)return runWin(p);if(mediaKind(p))return openApp('media',p);if(['png','jpg','jpeg','gif','webp','bmp','svg','ico','avif'].includes(e))return openApp('photos',p);
  if(n.bin)return toast('このファイルを開けるアプリがありません');openApp('notepad',p)}
+
+/* ---------- プロパティ ---------- */
+function typeLabel(name,n){if(n.t==='d')return 'ファイル フォルダー';const e=ext(name);if(e==='mdx')return 'Mado アプリ（.mdx）';const k=kindOf(name);if(k&&WINX_LABEL[k])return WINX_LABEL[k]+`（.${e}）`;
+ if(['png','jpg','jpeg','gif','webp','bmp','svg','ico','avif'].includes(e))return `画像（.${e}）`;const VL={pdf:'PDF ドキュメント',md:'Markdown ドキュメント',markdown:'Markdown ドキュメント',csv:'CSV（表）',tsv:'TSV（表）',json:'JSON データ',docx:'Word 文書',xlsx:'Excel ブック',pptx:'PowerPoint プレゼンテーション',ttf:'フォント',otf:'フォント',woff:'フォント',woff2:'フォント'};if(VL[e])return `${VL[e]}（.${e}）`;const mk2=mediaKind(name);if(mk2)return (mk2==='audio'?'音声':'動画')+`（.${e}）`;
+ if(['txt','md','log','ini','csv','json','css'].includes(e))return `テキスト ドキュメント（.${e}）`;return e?`${e.toUpperCase()} ファイル（.${e}）`:'ファイル'}
+function openerLabel(p){const e=ext(p),ap=CFG.assoc&&CFG.assoc[e];if(ap&&get(ap))return mdxName(ap,mdxParse(get(ap).d).meta)+'（Mado アプリ）';if(e==='mdx')return 'このアプリ自身';const k=kindOf(p);
+ if(['batch','wsh','vbs','ps'].includes(k))return 'ターミナル';if(k==='html')return 'Mado ブラウザ';if(k==='hta')return 'HTML アプリケーション';if(k==='reg')return 'レジストリ エディター';if(k==='zip')return '展開（フォルダーに取り出す）';if(k==='pe')return 'DOSBox（DOS のプログラムのみ）';
+ if(VIEW_EXT.includes(e))return 'ファイル ビューア';if(mediaKind(p))return 'メディア プレーヤー';if(['png','jpg','jpeg','gif','webp','bmp','svg','ico','avif'].includes(e))return 'フォト';const n=get(p);if(n&&n.bin){const ap=mdxAppsFor(e)[0];return ap?mdxName(ap[0],ap[1])+'（Mado アプリ）':'なし（開けるアプリがありません）'}return 'メモ帳'}
+function openProps(p){p=norm(p);for(const w of WM.wins.values())if(w.app==='props'&&w.propPath===p){if(w.min)restore(w);focus(w);return w}return openApp('props',p)}
 
 /* ---------- messaging (PeerJS) ---------- */
 const NET={peer:null,user:LS.get('mado.pc','')||('MADO-'+Math.random().toString(36).slice(2,6).toUpperCase()),ready:false,subs:new Set()};LS.set('mado.pc',NET.user);
@@ -607,11 +669,11 @@ function sjReady(){if(SJP)return SJP;SJP=(async()=>{if(!navigator.serviceWorker)
 
 function brCard(){const st={off:'オフ',connecting:'接続中…',ready:'待機中',error:'接続できません',dup:'このコードはほかで使用中です。新しいコードにしてください',offline:'PC が見つかりません（Mado OS を開いているか確認）'}[BR.state]||'';
  if(SJON===1){const S2=BR.srv||{};const st2={off:'オフ',connecting:'接続中…',ready:'待機中',error:'起動できません',dup:'このコードはほかで使用中です。新しいコードにしてください'}[S2.state]||'確認中…';
-  return `<div class="card" id="brc" style="display:grid;gap:10px"><div><b>P2P ブリッジ</b><p>ほかの端末の Mado OS（web フォルダー版）から、Mado ブラウザーの通信だけをこのPCのサーバー経由で外に出します。サーバーが動いていれば、この画面を開いておく必要はありません。</p></div>
+  return `<div class="card" id="brc" style="display:grid;gap:10px"><div><b>P2P ブリッジ</b><p>ほかの端末の Mado OS（web フォルダー版）から、Mado ブラウザの通信だけをこのPCのサーバー経由で外に出します。サーバーが動いていれば、この画面を開いておく必要はありません。</p></div>
   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:700 22px ui-monospace,monospace;letter-spacing:.08em;user-select:text">${S2.on?esc(S2.code||'—'):'—'}</span><span class="badge ${S2.state==='ready'?'ok':S2.state==='connecting'||!S2.state?'mid':'ng'}">${esc(st2)}${S2.links?` ・ ${S2.links} 台接続中`:''}</span><span style="flex:1"></span>
   ${S2.on?`<button type="button" class="btn out" data-br="copy">コピー</button><button type="button" class="btn out" data-br="new">新しいコード</button>`:''}<button type="button" class="btn ${S2.on?'out':'pri'}" data-br="toggle">${S2.on?'オフにする':'オンにする'}</button></div>
   <p class="note">${S2.on?'コードを知っている人は、このPCのネット回線で Web サイトを見られます（それ以外のことはできません）。信頼できる人にだけ教えてください。':'オフのあいだは、ほかの端末からは使えません。オンにするとブリッジコードを作ります。'}</p></div>`}
- if(SJON===2)return `<div class="card" id="brc" style="display:grid;gap:10px"><div><b>P2P ブリッジ</b><p>PC の Mado OS に出ているブリッジコードを入れると、その PC 経由でブラウザーを使えます。</p></div>
+ if(SJON===2)return `<div class="card" id="brc" style="display:grid;gap:10px"><div><b>P2P ブリッジ</b><p>PC の Mado OS に出ているブリッジコードを入れると、その PC 経由でブラウザを使えます。</p></div>
   <form class="brset" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="inp" name="code" value="${esc(BR.remote)}" placeholder="ABCDE-FGH23" autocomplete="off" style="width:12em;text-transform:uppercase;letter-spacing:.08em"><button class="btn pri">保存</button>${BR.state!=='off'?`<span class="badge ${BR.state==='ready'?'ok':'ng'}">${esc(st)}</span>`:''}</form></div>`;
  return `<div class="card" id="brc"><div><b>P2P ブリッジ</b><p>Mado Server から開いた Mado OS で使えます。</p></div></div>`}
 function brSrv(act){return fetch('/__mado/bridge'+(act?'?act='+act:''),{method:act?'POST':'GET',cache:'no-store'}).then(r=>r.json()).then(j=>{if(JSON.stringify(j)===JSON.stringify(BR.srv))return;BR.srv=j;brEmit()}).catch(()=>{})}
@@ -620,7 +682,7 @@ function brBind(root){const c=$('#brc',root);if(!c)return;
   if(a==='copy'){navigator.clipboard?.writeText((BR.srv||{}).code||'').then(()=>toast('コピーしました'),()=>toast('コピーできませんでした'))}
   if(a==='new'){confirmDlg('新しいブリッジコードにしますか？いまのコードでつないでいる端末は切れます。','変更').then(ok=>{if(ok)brSrv('new')})}
   if(a==='toggle')brSrv('toggle')};
- const f=$('.brset',c);if(f)f.onsubmit=e=>{e.preventDefault();const v=f.code.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.length!==10)return toast('ブリッジコードは10文字です');BR.remote=v.slice(0,5)+'-'+v.slice(5);LS.set('mado.bridge.remote',BR.remote);toast('保存しました。ブラウザーで開き直すと反映されます');BR.state='off';brEmit()}}
+ const f=$('.brset',c);if(f)f.onsubmit=e=>{e.preventDefault();const v=f.code.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.length!==10)return toast('ブリッジコードは10文字です');BR.remote=v.slice(0,5)+'-'+v.slice(5);LS.set('mado.bridge.remote',BR.remote);toast('保存しました。ブラウザで開き直すと反映されます');BR.state='off';brEmit()}}
 
 /* ---------- Windows compatibility ---------- */
 const WINX={html:['html','htm','xhtml','mht','mhtml'],hta:['hta'],batch:['bat','cmd'],wsh:['js','jse','wsf'],vbs:['vbs','vbe'],ps:['ps1'],reg:['reg'],lnk:['lnk'],url:['url','website'],zip:['zip'],pe:['exe','com','scr','cpl','msi','dll','sys','drv','ocx','pif']};
@@ -673,7 +735,7 @@ async function extractZip(p){const b=fileBytes(p);if(!b)return toast('このフ�
   if(f.name.endsWith('/')){if(!get(join(d,parts.at(-1))))get(d).c[parts.at(-1)]=dirNode();continue}
   const name=parts.at(-1),fp=join(d,name),e=ext(name);
   if(['txt','md','bat','cmd','vbs','js','ps1','reg','ini','inf','log','url','html','htm','css','json','csv'].includes(e)&&f.content.length<2e6)get(d).c[name]={t:'f',d:decodeSmart(f.content),m:Date.now()};
-  else{get(d).c[name]={t:'f',sz:f.content.length,m:Date.now(),bin:1};MEM.set(fp,f.content.buffer.slice(f.content.byteOffset,f.content.byteOffset+f.content.byteLength))}n++}
+  else{const nd=binNode(f.content.length);get(d).c[name]=nd;storeBin(fp,nd,f.content)}n++}
  saveFS();emit();toast(`${n} 個のファイルを展開しました`);openApp('explorer',dir)}
 
 /* ショートカット（.lnk / .url） */
@@ -777,7 +839,7 @@ async function runBatch(con,path,args=[]){
    if(cmd==='msg'){const m=rest.match(/^\s*\S+\s+(.*)$/);await msgBox(m?m[1]:'','メッセージ');return}
    if(cmd==='cd'||cmd==='chdir'||cmd==='cd..'){const t=cmd==='cd..'?'..':rest.trim().replace(/^\/d\s+/i,'');if(!t){out(madoToWin(con.cwd));return}const p=winPath(t,con.cwd);if(get(p)?.t==='d')con.cwd=p;else{errl(1);out('指定されたパスが見つかりません。')}return}
    if(/^[a-z]:$/i.test(cmd))return;
-   if(cmd==='ver'){out('Mado OS'+ED+' [Version 1.0]');return}
+   if(cmd==='ver'){out('Mado OS'+ED+' [Version 2.0]');return}
    if(cmd==='dir'){const p=winPath(rest.trim().replace(/\/\w+/g,'').trim()||'.',con.cwd),n=get(p);if(!n||n.t!=='d'){out('ファイルが見つかりません');errl(1);return}out(' '+madoToWin(p)+' のディレクトリ');for(const[k,c]of Object.entries(n.c))out((c.t==='d'?'<DIR>          ':String(sizeOf(c)).padStart(14)+' ')+' '+k);return}
    if(cmd==='type'){const t=scriptText(winPath(rest.trim(),con.cwd));if(t==null){errl(1);out('指定されたファイルが見つかりません。')}else t.replace(/\r/g,'').split('\n').forEach(l=>out(l));return}
    if(cmd==='md'||cmd==='mkdir'){const p=winPath(rest.trim(),con.cwd);if(!get(p))mk(parent(p),base(p),dirNode());return}
@@ -1024,7 +1086,7 @@ async function runExe(p,extra={}){const dir=parent(p),files=[];let total=0;
  openApp('winexe',{path:p,key,url:`${SJB}boxedwine/boxedwine.html?app=mado-app&p=${encodeURIComponent(prog)}${args?'&args='+encodeURIComponent(args):''}&auto=true&sound=true&madoKey=${key}`})}
 
 /* ---- HTML ファイル（相対パスの画像・CSS・スクリプトを Mado の中から読む。サンドボックス内でも読めるよう data: URL にする） ---- */
-const MIME={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',bmp:'image/bmp',ico:'image/x-icon',css:'text/css',js:'text/javascript',mjs:'text/javascript',json:'application/json',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',mp4:'video/mp4',webm:'video/webm',woff:'font/woff',woff2:'font/woff2',ttf:'font/ttf',html:'text/html',htm:'text/html',txt:'text/plain'};
+const MIME={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',bmp:'image/bmp',ico:'image/x-icon',css:'text/css',js:'text/javascript',mjs:'text/javascript',json:'application/json',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',mp4:'video/mp4',webm:'video/webm',woff:'font/woff',woff2:'font/woff2',ttf:'font/ttf',otf:'font/otf',avif:'image/avif',pdf:'application/pdf',zip:'application/zip',md:'text/markdown',csv:'text/csv',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',m4a:'audio/mp4',flac:'audio/flac',mov:'video/quicktime',html:'text/html',htm:'text/html',txt:'text/plain'};
 const LOCAL_URL=new Map();
 function localBlobURL(fp){const key=norm(fp);const n=get(key);if(!n||n.t!=='f')return null;const c=LOCAL_URL.get(key);if(c&&c.m===n.m)return c.url;
  const e=ext(key),mt=MIME[e]||'application/octet-stream';let url;
@@ -1057,8 +1119,8 @@ function mdxParse(txt){txt=String(txt||'');const m=txt.match(/^﻿?\s*<[!]--\s*m
  if(m)m[1].split(/\r?\n/).forEach(l=>{const x=l.match(/^\s*([a-zA-Z]+)\s*[:：]\s*(.+?)\s*$/);if(x)meta[x[1].toLowerCase()]=x[2]});
  let body=m?txt.slice(m[0].length):txt;if(!/<(html|head|body)[\s>]/i.test(body))body='<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>'+body+'</body></html>';return{meta,body}}
 function mdxIc(meta,dir){const i=meta&&meta.icon;if(!i)return IC.mdx;
- if(/\.(png|jpe?g|gif|webp|svg|ico|bmp)$/i.test(i)&&dir){const u=localBlobURL(relPath(i,dir));if(u)return `<img src="${esc(u)}" alt="" style="width:1em;height:1em;object-fit:contain;vertical-align:middle">`;return IC.mdx}
- return `<span style="display:inline-grid;place-items:center;width:1em;height:1em;line-height:1">${esc([...i].slice(0,2).join(''))}</span>`}
+ if(/\.(png|jpe?g|gif|webp|svg|ico|bmp)$/i.test(i)&&dir){const u=localBlobURL(relPath(i,dir));if(u)return `<img src="${esc(u)}" alt="" style="width:1em;height:1em;padding:.1em;object-fit:contain;vertical-align:middle;display:inline-block">`;return IC.mdx}
+ return `<i style="display:inline-flex;align-items:center;justify-content:center;width:1em;height:1em;line-height:1;vertical-align:middle;overflow:hidden;font-style:normal"><i style="font-size:.78em;line-height:1;font-style:normal">${esc([...i].slice(0,2).join(''))}</i></i>`}
 const mdxName=(p,meta)=>(meta&&meta.name)||base(p).replace(/\.mdx$/i,'');
 function mkdirp(p){p=norm(p);let cur='/';for(const s of parts(p)){const n=join(cur,s),x=get(n);if(!x)mk(cur,s,dirNode());else if(x.t!=='d')throw Error(`「${n}」はファイルなので、フォルダーにできません`);cur=n}return p}
 function alertDlg(title,ok='OK'){return new Promise(res=>{const m=$('#modal');m.innerHTML=`<div class="dlg"><h4 style="white-space:pre-wrap">${esc(title)}</h4><div class="row"><button class="btn pri" data-o>${esc(ok)}</button></div></div>`;m.style.display='grid';$('[data-o]',m).onclick=()=>{m.style.display='none';m.innerHTML='';res()};$('[data-o]',m).focus()})}
@@ -1116,8 +1178,8 @@ async function mdxFetch(url,o){o=o&&typeof o==='object'?o:{};url=String(url||'')
  return{ok:r.ok,status:r.status,statusText:r.statusText||'',url:r.finalURL||r.url||url,headers:h,body}}
 // 小さいファイルは中身ごと保存（再起動後も残る）。大きいものはこのセッションの間だけ
 function writeBytes(p,bytes,mime){p=norm(p);const u8=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes||[]);const old=get(p);if(old&&old.t==='d')throw Error('フォルダーには書き込めません');
- const node={t:'f',m:Date.now(),sz:u8.length};if(u8.length<1.5e6){let b='';for(let i=0;i<u8.length;i+=32768)b+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));node.d=`data:${mime||MIME[ext(p)]||'application/octet-stream'};base64,`+btoa(b);node.bin=0}else node.bin=1;
- if(old)rm(p);const q=mk(parent(p),base(p),node);MEM.set(q,u8.slice().buffer);return q}
+ const node={t:'f',m:Date.now(),sz:u8.length};if(u8.length<=INLINE_MAX){let b='';for(let i=0;i<u8.length;i+=32768)b+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));node.d=`data:${mime||MIME[ext(p)]||'application/octet-stream'};base64,`+btoa(b);node.bin=0}else node.bin=1;
+ if(old)rm(p);const q=mk(parent(p),base(p),node);if(node.bin)storeBin(q,node,u8.slice());else MEM.set(q,u8.slice().buffer);return q}
 // 自動起動・関連付け
 function mdxFileItems(p){p=norm(p);const e=ext(p),out=[];
  if(e==='mdx'){const on=(CFG.startup||[]).includes(p);out.push({t:on?'スタートアップから外す':'スタートアップに登録（起動時に開く）',ic:IC.power,f:()=>{CFG.startup=(CFG.startup||[]).filter(x=>x!==p);if(!on)CFG.startup.push(p);applyCfg();toast(on?'スタートアップから外しました':'起動時に開くようにしました')}});return out}
@@ -1133,7 +1195,7 @@ addEventListener('message',function(e){var d=e.data;if(e.source!==parent||!d||!d
 function applyTheme(){var r=document.documentElement;if(!r)return;r.style.setProperty('--mado-accent',theme.accent);r.dataset.theme=theme.dark?'dark':'light'}
 document.addEventListener('DOMContentLoaded',applyTheme);applyTheme();
 function bytesOf(x){if(x instanceof Uint8Array)return x;if(x instanceof ArrayBuffer)return new Uint8Array(x);if(ArrayBuffer.isView(x))return new Uint8Array(x.buffer,x.byteOffset,x.byteLength);return new TextEncoder().encode(String(x))}
-var M=window.mado={app:__APP__,args:__ARGS__,version:'1.0',os:__OS__,
+var M=window.mado={app:__APP__,args:__ARGS__,version:'2.0',os:__OS__,
  run:function(c,input){return call('run',[String(c),input==null?null:input])},print:function(t,c){return call('print',[String(t),c==null?null:String(c)])},exit:function(c){return call('exit',[c==null?0:+c])},
  title:function(t){return call('title',[String(t)])},resize:function(w,h){return call('resize',[+w,+h])},close:function(){return call('close')},
  toast:function(m){return call('toast',[String(m)])},notify:function(t,b){return call('notify',[String(t),b==null?'':String(b)])},sound:function(k){return call('sound',[String(k||'ding')])},
@@ -1163,7 +1225,7 @@ function mdxRun(b,w,p,name,body,opts={}){
  const granted=new Set((opts.grant||[]).map(norm));
  b.innerHTML='<iframe sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads allow-pointer-lock" allow="clipboard-write; fullscreen; autoplay; gamepad" style="flex:1;border:0;width:100%;background:#fff"></iframe>';
  const f=$('iframe',b);
- const osInfo={version:'1.0',edition:SJON===1?'Local':SJON===2?'Web':'',proxy:!!SJON,pc:NET.user};
+ const osInfo={version:'2.0',edition:SJON===1?'Local':SJON===2?'Web':'',proxy:!!SJON,pc:NET.user};
  f.srcdoc=localHTML(body,parent(p)).replace(/<head[^>]*>/i,h=>h+'<script>'+MDX_API_JS.replace('__APP__',JSON.stringify({name,path:p,dataDir})).replace('__ARGS__',JSON.stringify((opts.args||[]).map(String))).replace('__OS__',JSON.stringify(osInfo)).replace('__THEME__',JSON.stringify(mdxTheme()))+'<\/script>'+MDX_CSS);
  const inside=q=>q===dataDir||q.startsWith(dataDir+'/');
  const askAll=async q=>{if(await confirmDlg(`「${name}」が、アプリ用フォルダーの外のファイル（${madoToWin(q)}）を使おうとしています。このウィンドウを閉じるまで、PC のファイルの読み書きを許可しますか？`,'許可')){allow=true;return true}return false};
@@ -1200,9 +1262,9 @@ function mdxRun(b,w,p,name,body,opts={}){
    const s=JSON.stringify(data===undefined?null:data);if(s.length>65536)throw Error('送るデータが大きすぎます（64KB まで）');await netSendRaw(to,{type:'app',app:name,data:JSON.parse(s)});return true},
   pcName:()=>NET.user,netOnline:()=>!!NET.ready,
   broadcast:(topic,data)=>{mdxEmit('broadcast',{from:name,topic,data},a=>a!==me);return true},
-  read:async q=>{const t=await path(q),n=get(t);if(!n||n.t!=='f')throw Error('ファイルが見つかりません: '+q);if(n.bin&&!MEM.has(t))throw Error('このファイルの中身は残っていません');return scriptText(t)??''},
+  read:async q=>{const t=await path(q),n=get(t);if(!n||n.t!=='f')throw Error('ファイルが見つかりません: '+q);await ensureBin(t);if(n.bin&&!MEM.has(t))throw Error('このファイルの中身は残っていません');return scriptText(t)??''},
   write:async(q,txt)=>{const t=await path(q);if(t==='/'||get(t)?.t==='d')throw Error('フォルダーには書き込めません');mkdirp(parent(t));writeText(t,txt);return t},
-  readBytes:async q=>{const t=await path(q),bt=fileBytes(t);if(!bt)throw Error('ファイルが見つかりません: '+q);return bt},
+  readBytes:async q=>{const t=await path(q);await ensureBin(t);const bt=fileBytes(t);if(!bt)throw Error('ファイルが見つかりません: '+q);return bt},
   writeBytes:async(q,bt,mime)=>{const t=await path(q);mkdirp(parent(t));return writeBytes(t,bt,mime)},
   mime:q=>MIME[ext(q)]||'application/octet-stream',
   list:async q=>{const t=q?await path(q):(mkdirp(dataDir),dataDir),n=get(t);if(!n||n.t!=='d')throw Error('フォルダーが見つかりません: '+q);return Object.entries(n.c).map(([nm,c])=>({name:nm,path:join(t,nm),folder:c.t==='d',size:sizeOf(c),modified:c.m||0}))},
@@ -1381,7 +1443,7 @@ files: csv, txt       … このアプリで開けるファイルの種類（下
   Mado Server（Local版）や P2P ブリッジで開いているときは、プロキシ経由で
   ほとんどのサイトから取れます（普通の fetch ではブロックされるサイトも OK）。
 
-Mado ブラウザーで開く
+Mado ブラウザで開く
   mado.browse('https://example.com/')
 
 
@@ -1489,7 +1551,86 @@ function mdxSetup(){const v=LS.get('mado.mdx.init',0);if(v>=4)return;const first
  if(v<2&&!get('/Apps/コマンド実行.mdx'))writeText('/Apps/コマンド実行.mdx',MDX_CMD_SAMPLE);
  {const t=get('/Apps/たす.mdx');if(t&&t.t==='f'&&(t.d||'').includes('使い方: たす 数 数'))rm('/Apps/たす.mdx')}if(!first){LS.set('mado.mdx.init',4);return}mkdirp('/Apps');if(!get('/Apps/カウンター.mdx'))writeText('/Apps/カウンター.mdx',mdxTemplate('カウンター').replace('icon: ✨','icon: 🔢'));if(!get('/Apps/MDX の作り方.txt'))writeText('/Apps/MDX の作り方.txt',MDX_GUIDE);LS.set('mado.mdx.init',4)}catch(e){}}
 mdxSetup();
+{const n=get('/Desktop/はじめに.txt');if(n&&n.t==='f'&&n.d!==WELCOME&&(WELCOME_OLD.includes(n.d)||/^Mado OS へようこそ！\n\n・デスクトップを右クリックでメニュー\n/.test(n.d||'')))writeText('/Desktop/はじめに.txt',WELCOME)}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{try{mdxEmit('theme',mdxTheme())}catch(e){}})}catch(e){}
+
+/* ---------- ファイル ビューア（PDF・Markdown・CSV・JSON・Word・Excel・PowerPoint・フォント） ---------- */
+const VIEW_EXT=['pdf','md','markdown','csv','tsv','json','docx','xlsx','pptx','ttf','otf','woff','woff2'];
+const colName=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+function parseCsv(t,d){t=String(t).replace(/^﻿/,'');if(!d){const l=t.split(/\r?\n/,1)[0]||'';const c={',':l.split(',').length,'\t':l.split('\t').length,';':l.split(';').length};d=Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0]}
+ const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c;continue}
+  if(c==='"'&&f===''){q=true;continue}if(c===d){row.push(f);f='';continue}if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f='';if(rows.length>20000)break;continue}f+=c}
+ if(f!==''||row.length){row.push(f);rows.push(row)}return rows}
+function jsonHtml(o){return esc(JSON.stringify(o,null,2)).replace(/(&quot;(?:[^&]|&(?!quot;))*?&quot;)(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/g,(m,s1,colon,kw,num)=>s1?`<span style="color:${colon?'#2563eb':'#16a34a'}">${s1}</span>${colon||''}`:kw?`<span style="color:#c026d3">${kw}</span>`:`<span style="color:#ea580c">${num}</span>`)}
+function mdInline(s,dir){s=esc(s);
+ s=s.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/!\[([^\]]*)\]\(([^)\s]+)[^)]*\)/g,(m,alt,src)=>{const u=src.replace(/&amp;/g,'&');let url=/^https?:\/\//i.test(u)?u:(dir?localBlobURL(relPath(u,dir)):null);return url?`<img alt="${alt}" src="${esc(url)}">`:alt})
+  .replace(/\[([^\]]+)\]\(([^)\s]+)[^)]*\)/g,(m,txt,h)=>/^(https?:|\/|\.|[\w\-%])/i.test(h)&&!/^javascript:/i.test(h)?`<a href="${h}">${txt}</a>`:txt)
+  .replace(/\*\*([^*]+)\*\*|__([^_]+)__/g,(m,a,b2)=>`<b>${a||b2}</b>`).replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1<i>$2</i>').replace(/~~([^~]+)~~/g,'<s>$1</s>');return s}
+function mdToHtml(src,dir){const L=String(src).replace(/\r/g,'').split('\n'),out=[];let i=0;const inl=s=>mdInline(s,dir);
+ while(i<L.length){let l=L[i];
+  if(/^```/.test(l)){const buf=[];i++;while(i<L.length&&!/^```/.test(L[i]))buf.push(L[i++]);i++;out.push(`<pre><code>${esc(buf.join('\n'))}</code></pre>`);continue}
+  let m=l.match(/^(#{1,6})\s+(.*)$/);if(m){out.push(`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`);i++;continue}
+  if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)){out.push('<hr>');i++;continue}
+  if(/^>\s?/.test(l)){const buf=[];while(i<L.length&&/^>\s?/.test(L[i]))buf.push(L[i++].replace(/^>\s?/,''));out.push(`<blockquote>${mdToHtml(buf.join('\n'),dir)}</blockquote>`);continue}
+  if(/^\s*\|.*\|\s*$/.test(l)&&/^\s*\|?\s*:?-{2,}/.test(L[i+1]||'')){const cells=x=>x.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());const h=cells(l);i+=2;const rows=[];while(i<L.length&&/^\s*\|.*\|\s*$/.test(L[i]))rows.push(cells(L[i++]));
+   out.push(`<table><thead><tr>${h.map(c=>`<th>${inl(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${inl(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`);continue}
+  if(/^\s*([-*+]|\d+[.)])\s+/.test(l)){const ol=/^\s*\d/.test(l),buf=[];while(i<L.length&&/^\s*([-*+]|\d+[.)])\s+/.test(L[i])){let t=L[i++].replace(/^\s*([-*+]|\d+[.)])\s+/,'');const ck=t.match(/^\[([ xX])\]\s+/);if(ck)t=`<input type="checkbox" disabled ${ck[1]!==' '?'checked':''}> `+inl(t.slice(ck[0].length));else t=inl(t);buf.push(`<li>${t}</li>`)}out.push(`<${ol?'ol':'ul'}>${buf.join('')}</${ol?'ol':'ul'}>`);continue}
+  if(!l.trim()){i++;continue}
+  const buf=[];while(i<L.length&&L[i].trim()&&!/^(#{1,6}\s|```|>|\s*([-*+]|\d+[.)])\s+)/.test(L[i]))buf.push(L[i++]);out.push(`<p>${buf.map(inl).join('<br>')}</p>`)}
+ return out.join('\n')}
+const xEls=(n,name)=>n?[...n.getElementsByTagName('*')].filter(e=>e.localName===name):[];
+const xKids=(n,name)=>n?[...n.children].filter(e=>e.localName===name):[];
+const xAttr=(e,name)=>{if(!e)return null;for(const a of e.attributes)if(a.localName===name)return a.value;return null};
+const zipPath=(from,t)=>t.startsWith('/')?t.slice(1):norm(from.replace(/[^/]*$/,'')+t).slice(1);
+function zipImg(Z,path){const d=Z[path];if(!d)return '';let b='';for(let i=0;i<d.length;i+=32768)b+=String.fromCharCode.apply(null,d.subarray(i,i+32768));return `data:${MIME[ext(path)]||'image/png'};base64,`+btoa(b)}
+function relMap(x){const m={};for(const r of xEls(x,'Relationship'))m[r.getAttribute('Id')]=r.getAttribute('Target');return m}
+function docxHtml(doc,Z,rels){if(!doc)return '<p class="note">本文が見つかりません</p>';const R=relMap(rels);const body=xEls(doc,'body')[0];const out=[];let list=null;
+ const runs=p=>{let h='';for(const r of xEls(p,'r')){const pr=xKids(r,'rPr')[0];const on=t=>{const x=xKids(pr,t)[0];return x&&xAttr(x,'val')!=='0'&&xAttr(x,'val')!=='false'};let t='';
+   for(const c of r.children){if(c.localName==='t')t+=esc(c.textContent);else if(c.localName==='tab')t+='&emsp;';else if(c.localName==='br')t+='<br>';else if(c.localName==='drawing'){const bl=xEls(c,'blip')[0],id=bl&&xAttr(bl,'embed');if(id&&R[id]){const src=zipImg(Z,zipPath('word/document.xml',R[id]));if(src)t+=`<img src="${src}" alt="">`}}}
+   if(!t)continue;if(pr){if(on('b'))t=`<b>${t}</b>`;if(on('i'))t=`<i>${t}</i>`;if(on('u'))t=`<u>${t}</u>`;if(on('strike'))t=`<s>${t}</s>`}h+=t}return h};
+ const para=p=>{const pp=xKids(p,'pPr')[0],st=xAttr(xKids(pp,'pStyle')[0],'val')||'',al=xAttr(xKids(pp,'jc')[0],'val');const h=runs(p);const lv=(st.match(/heading\s*(\d)|見出し\s*(\d)/i)||[]);const level=+(lv[1]||lv[2])||(/^title$/i.test(st)?1:0);
+  const style=al==='center'?' style="text-align:center"':al==='right'||al==='end'?' style="text-align:right"':'';return{h,level,li:!!xKids(pp,'numPr')[0]||/list|リスト|箇条/i.test(st),style}};
+ const flush=()=>{if(list){out.push(`<ul>${list.join('')}</ul>`);list=null}};
+ for(const el of body?body.children:[]){if(el.localName==='p'){const x=para(el);if(x.li){(list=list||[]).push(`<li>${x.h}</li>`);continue}flush();out.push(x.level?`<h${Math.min(x.level+0,4)}${x.style}>${x.h}</h${Math.min(x.level,4)}>`:`<p${x.style}>${x.h||'&nbsp;'}</p>`)}
+  else if(el.localName==='tbl'){flush();out.push(`<table>${xKids(el,'tr').map(tr=>`<tr>${xKids(tr,'tc').map(tc=>`<td>${xKids(tc,'p').map(p=>runs(p)).join('<br>')}</td>`).join('')}</tr>`).join('')}</table>`)}}
+ flush();return out.join('\n')||'<p class="note">（空の文書）</p>'}
+function pptxSlides(xml,Z){const names=Object.keys(Z).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a,b)=>+a.match(/(\d+)\.xml/)[1]-+b.match(/(\d+)\.xml/)[1]);
+ return names.map(n=>{const doc=xml(n),R=relMap(xml(n.replace('slides/','slides/_rels/')+'.rels'));const out=[];
+  for(const sp of xEls(doc,'spTree')[0]?.children||[]){if(sp.localName==='sp'){const ph=xEls(sp,'ph')[0],ty=xAttr(ph,'type')||'';const ps=xEls(sp,'p').map(p=>xEls(p,'t').map(t=>esc(t.textContent)).join('')).filter(Boolean);if(!ps.length)continue;
+    out.push(/title/i.test(ty)?`<h2 style="margin:.2em 0 .5em">${ps.join(' ')}</h2>`:ps.map(t=>`<p>${t}</p>`).join(''))}
+   else if(sp.localName==='pic'){const bl=xEls(sp,'blip')[0],id=bl&&xAttr(bl,'embed');if(id&&R[id]){const src=zipImg(Z,zipPath(n,R[id]));if(src)out.push(`<img src="${src}" alt="" style="max-width:100%;max-height:60%">`)}}}
+  return out.join('')})}
+function xlsxSheets(xml,Z){const ss=xEls(xml('xl/sharedStrings.xml'),'si').map(si=>xEls(si,'t').map(t=>t.textContent).join(''));const wb=xml('xl/workbook.xml'),R=relMap(xml('xl/_rels/workbook.xml.rels'));
+ return xEls(wb,'sheet').map(s=>{const t=R[xAttr(s,'id')];const path=t?zipPath('xl/workbook.xml',t):'';const doc=xml(path);const rows=[];
+  for(const row of xEls(doc,'row')){const ri=(+row.getAttribute('r')||rows.length+1)-1;if(ri>20000)break;const r=rows[ri]||(rows[ri]=[]);let ci=0;
+   for(const c of xKids(row,'c')){const ref=c.getAttribute('r');if(ref){const L=ref.match(/^[A-Z]+/)[0];ci=[...L].reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1}if(ci>500)continue;
+    const ty=c.getAttribute('t'),v=xKids(c,'v')[0]?.textContent??'';r[ci]=ty==='s'?ss[+v]??'':ty==='inlineStr'?xEls(c,'t').map(x=>x.textContent).join(''):ty==='b'?(v==='1'?'TRUE':'FALSE'):v;ci++}}
+  for(let i=0;i<rows.length;i++)rows[i]=rows[i]||[];return{name:s.getAttribute('name')||'Sheet',rows}})}
+let PDFJS=null;
+async function viewPdf(vw,vx,bytes,p,info){if(!bytes)throw Error('このファイルの中身が見つかりません');const base0=SJON?SJB+'pdfjs/':'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/';
+ try{if(!PDFJS){PDFJS=await import(base0+'build/pdf.min.mjs');PDFJS.GlobalWorkerOptions.workerSrc=base0+'build/pdf.worker.min.mjs'}}
+ catch(e){PDFJS=null;const u=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));vw.innerHTML=`<iframe src="${u}" style="width:100%;height:100%;border:0"></iframe>`;info.textContent=madoToWin(p)+' ・ ブラウザの PDF 表示';return}
+ const doc=await PDFJS.getDocument({data:bytes.slice(),cMapUrl:base0+'cmaps/',cMapPacked:true,standardFontDataUrl:base0+'standard_fonts/'}).promise;
+ const first=await doc.getPage(1),vp1=first.getViewport({scale:1});let scale=Math.min(2,Math.max(.3,(vw.clientWidth-40)/vp1.width));const pages=[];
+ vx.innerHTML=`<span class="note vpg" style="white-space:nowrap">1 / ${doc.numPages}</span><button class="btn" data-z="-" title="縮小">−</button><span class="note vz" style="min-width:3.2em;text-align:center"></span><button class="btn" data-z="+" title="拡大">＋</button><button class="btn" data-z="fit" title="幅に合わせる">↔</button>`;
+ const box=document.createElement('div');box.style.cssText='display:grid;justify-content:center;gap:14px;padding:16px';vw.innerHTML='';vw.append(box);
+ const rendered=new Map();const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)draw(+en.target.dataset.n)}),{root:vw,rootMargin:'600px 0px'});
+ const draw=async i=>{const holder=pages[i-1];if(!holder||rendered.get(i)===scale)return;rendered.set(i,scale);const pg=await doc.getPage(i),vp=pg.getViewport({scale}),dpr=Math.min(devicePixelRatio||1,2);
+  const cv=document.createElement('canvas');cv.width=Math.floor(vp.width*dpr);cv.height=Math.floor(vp.height*dpr);cv.style.cssText=`width:${vp.width}px;height:${vp.height}px;display:block`;
+  await pg.render({canvasContext:cv.getContext('2d'),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise;if(rendered.get(i)!==scale)return;holder.replaceChildren(cv)};
+ const layout=async()=>{$('.vz',vx).textContent=Math.round(scale*100)+'%';rendered.clear();io.disconnect();box.innerHTML='';pages.length=0;
+  for(let i=1;i<=doc.numPages;i++){const pg=i===1?first:await doc.getPage(i),vp=pg.getViewport({scale});const d=document.createElement('div');d.dataset.n=i;d.style.cssText=`width:${vp.width}px;height:${vp.height}px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)`;box.append(d);pages.push(d);io.observe(d)}};
+ vx.onclick=ev=>{const z=ev.target.closest('[data-z]')?.dataset.z;if(!z)return;scale=z==='fit'?Math.min(3,Math.max(.3,(vw.clientWidth-40)/vp1.width)):Math.min(4,Math.max(.25,scale*(z==='+'?1.2:1/1.2)));layout()};
+ vw.addEventListener('scroll',()=>{const mid=vw.scrollTop+vw.clientHeight/2;let k=1;for(const d of pages){if(d.offsetTop<=mid)k=+d.dataset.n}$('.vpg',vx).textContent=`${k} / ${doc.numPages}`},{passive:true});
+ info.textContent=`${madoToWin(p)} ・ ${doc.numPages} ページ`;await layout()}
+/* ---------- PC にダウンロード ---------- */
+function saveToPC(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},30000)}
+async function downloadPaths(paths){paths=paths.map(norm).filter(q=>get(q));if(!paths.length)return;
+ try{if(paths.length===1&&get(paths[0]).t==='f'){const q=paths[0],n=get(q);if(n.bin&&n.blob&&!(await ensureBin(q,{blob:true})))throw Error('中身が見つかりません');const bl=fileBlob(q);if(!bl)throw Error('中身が見つかりません');saveToPC(base(q),bl.type?bl:new Blob([bl],{type:MIME[ext(q)]||'application/octet-stream'}));toast(`「${base(q)}」をダウンロードしました`);return}
+  toast('zip にまとめています…');const files=[];let total=0;
+  const add=async(q,rel)=>{const n=get(q);if(n.t==='d'){for(const k of Object.keys(n.c))await add(join(q,k),rel+'/'+k);return}if(n.bin&&n.blob)await ensureBin(q);const bt=fileBytes(q);if(!bt)return;total+=bt.length;if(total>1.5e9)throw Error('まとめると大きすぎます（1.5GB まで）');files.push({name:rel.replace(/^\//,''),data:bt})};
+  for(const q of paths)await add(q,'/'+(base(q)||'PC'));const nm=(paths.length===1?(base(paths[0])||'PC'):'Mado ファイル')+'.zip';saveToPC(nm,zipStore(files));toast(`「${nm}」をダウンロードしました`)}
+ catch(e){toast('ダウンロードできませんでした: '+e.message)}}
 
 /* Windows 形式を開く */
 function runWin(p){const k=kindOf(p);
@@ -1512,7 +1653,7 @@ const APPS={
 pc:{name:'PC',ic:IC.pc,hidden:1,redirect:['explorer','/']},
 explorer:{name:'エクスプローラー',ic:IC.folder,w:780,h:500,init(b,w,arg){
  let cur=arg&&get(arg)?.t==='d'?norm(arg):'/Documents',hist=[],sel=new Set(),last=null;
- b.innerHTML=`<div class="tool"><button class="btn" data-a="back" title="戻る">←</button><button class="btn" data-a="up" title="上へ">↑</button><input class="inp addr"><button class="btn" data-a="nf">${IC.folder}新規フォルダー</button><button class="btn" data-a="nt">${IC.txt}新規テキスト</button><button class="btn" data-a="na">${IC.mdx}新規アプリ</button><button class="btn" data-a="imp">${IC.upload}取り込む</button></div><div class="ex"><nav></nav><main></main></div><div class="stat"></div>`;
+ b.innerHTML=`<div class="tool"><button class="btn" data-a="back" title="戻る">←</button><button class="btn" data-a="up" title="上へ">↑</button><input class="inp addr"><button class="btn" data-a="nf" title="新規フォルダー">${IC.folder}<span class="lb">新規フォルダー</span></button><button class="btn" data-a="nt" title="新規テキスト">${IC.txt}<span class="lb">新規テキスト</span></button><button class="btn" data-a="na" title="新規アプリ">${IC.mdx}<span class="lb">新規アプリ</span></button><button class="btn" data-a="imp" title="取り込む">${IC.upload}<span class="lb">取り込む</span></button></div><div class="ex"><nav></nav><main></main></div><div class="stat"></div>`;
  const nav=$('nav',b),main=$('main',b),addr=$('.addr',b);
  const PL=[['/','PC',IC.pc],['/Desktop','デスクトップ',IC.folder],['/Documents','ドキュメント',IC.folder],['/Downloads','ダウンロード',IC.folder],['/Pictures','ピクチャ',IC.folder],['/Apps','アプリ',IC.mdx]];
  const go=(p,push=true)=>{const n=get(p);if(!n||n.t!=='d')return toast('フォルダーが見つかりません');if(push&&p!==cur)hist.push(cur);cur=norm(p);sel=new Set();main.classList.remove('fx');draw();main.offsetWidth;main.classList.add('fx');clearTimeout(main._t);main._t=setTimeout(()=>main.classList.remove('fx'),500)};
@@ -1591,7 +1732,7 @@ paint:{name:'ペイント',ic:IC.paint,w:760,h:540,init(b,w){
   if(a==='save'){const n=await ask('ファイル名','無題.png','保存');if(!n)return;const nm=/\.png$/i.test(n)?n:n+'.png';const p=mk('/Pictures',nm,{t:'f',d:cv.toDataURL('image/png'),m:Date.now()});toast('保存しました: '+p)}}}},
 photos:{name:'フォト',ic:IC.photos,w:700,h:500,init(b,w,arg){const n=arg&&get(arg);w.setTitle((arg?base(arg)+' - ':'')+'フォト');
  if(!n){b.innerHTML='<div class="exe"><p class="note">エクスプローラーから画像を開いてください。</p></div>';return}
- const src=n.d||(MEM.has(norm(arg))?URL.createObjectURL(new Blob([MEM.get(norm(arg))])):'');b.innerHTML='<div class="ph"><img alt=""></div>';$('img',b).src=src;$('img',b).alt=base(arg)}},
+ const src=n.d?(n.d.startsWith('data:')?n.d:URL.createObjectURL(new Blob([n.d],{type:MIME[ext(arg)]||'image/svg+xml'}))):(MEM.has(norm(arg))?URL.createObjectURL(new Blob([MEM.get(norm(arg))],{type:MIME[ext(arg)]||''})):'');b.innerHTML='<div class="ph"><img alt=""></div>';$('img',b).src=src;$('img',b).alt=base(arg)}},
 term:{name:'ターミナル',ic:IC.term,w:700,h:420,init(b,w,arg){
  const RUN=arg&&typeof arg==='object'&&arg.run?arg:null,HL=arg&&typeof arg==='object'&&arg.headless?arg:null;let cap=null,feed=[];
  let cwd=RUN?parent(RUN.run):HL&&get(HL.cwd)?.t==='d'?norm(HL.cwd):typeof arg==='string'&&get(arg)?.t==='d'?norm(arg):'/',hist=[],hi=0,waitRes=null,keyRes=null,alive=true,running=false;
@@ -1603,7 +1744,7 @@ term:{name:'ターミナル',ic:IC.term,w:700,h:420,init(b,w,arg){
  const con={print:(t,c)=>String(t).split(/\r?\n/).forEach(x=>pr(x,c)),clear:()=>{out.innerHTML=''},title:t=>w.setTitle(t),env,get cwd(){return cwd},set cwd(v){cwd=v},alive:()=>alive,startCmd:t=>winStart(t,cwd),
   input:p=>HL?Promise.resolve(feed.length?String(feed.shift()):''):new Promise(r=>{$('.ps',b).textContent=p||'';waitRes=r;inp.focus()}),key:()=>HL?Promise.resolve():new Promise(r=>{keyRes=r;inp.focus()}),wait:ms=>new Promise(r=>{const t0=Date.now(),iv=setInterval(()=>{if(!alive||Date.now()-t0>=ms){clearInterval(iv);r()}},50)})};
  const runIt=async(p,a=[])=>{running=true;$('.ps',b).textContent='';try{await runScript(con,p,a)}catch(e){pr('エラー: '+(e.message||e),'#f88')}running=false;if(!alive)return;if(RUN&&con.exitAfter&&p===RUN.run){w.close();return}con.exitAfter=false;pr('');ps();inp.focus()};
- if(RUN)setTimeout(()=>runIt(RUN.run,RUN.args||[]),0);else{pr(`Mado OS${ED} ターミナル [バージョン 1.0]\nこのPCの名前: ${NET.user}\n「help」でコマンド一覧を表示します。\n`);ps()}
+ if(RUN)setTimeout(()=>runIt(RUN.run,RUN.args||[]),0);else{pr(`Mado OS${ED} ターミナル [バージョン 2.0]\nこのPCの名前: ${NET.user}\n「help」でコマンド一覧を表示します。\n`);ps()}
  const res=p=>p?(p.startsWith('/')?norm(p):join(cwd,p)):cwd;
  const HELP=[['ファイル',[['ls [フォルダー]','中身を一覧表示（dir でも可）'],['cd フォルダー','フォルダーを移動。cd .. で1つ上へ'],['pwd','今いる場所を表示'],['cat ファイル','ファイルの中身を表示（type でも可）'],['echo 文字 > ファイル','ファイルに文字を書き込む'],['mkdir 名前','フォルダーを作る'],['touch 名前','空のファイルを作る'],['rm 名前','ファイルやフォルダーを削除（del でも可）'],['mv 名前 新しい名前','名前を変える'],['tree','フォルダーの中身を木の形で表示']]],
   ['アプリ',[['apps','開けるアプリの一覧'],['open 名前','アプリやファイルを開く（start でも可）','例: open browser / open メモ.txt'],['ファイル名','.bat / .cmd / .vbs / .js / .ps1 / .mdx は名前だけで実行','例: setup.bat  または  hello'],['アプリ名','「アプリ」フォルダーの Mado アプリ（.mdx）を起動','例: カウンター']]],
@@ -1621,7 +1762,7 @@ term:{name:'ターミナル',ic:IC.term,w:700,h:420,init(b,w,arg){
   mv:a=>{const p=res(a[0]);if(!get(p)||!a[1])return pr('使い方: mv 元 新しい名前','#f88');if(!ren(p,a[1]))pr('名前を変更できません','#f88')},
   tree:a=>{const lines=[];(function wk(n,pre){const e=Object.entries(n.c);e.forEach(([k,c],i)=>{const last=i===e.length-1;lines.push(pre+(last?'└─ ':'├─ ')+k);if(c.t==='d')wk(c,pre+(last?'   ':'│  '))})})(get(res(a[0]))||FS,'');pr(lines.join('\n')||'(空)')},
   open:a=>{if(!a[0])return;APPS[a[0]]?openApp(a[0]):openPath(res(a[0]))},apps:()=>pr(Object.entries(APPS).filter(x=>!x[1].hidden).map(([k,v])=>k.padEnd(10)+v.name).join('\n')),
-  date:()=>pr(new Date().toLocaleString('ja-JP')),ver:()=>pr('Mado OS'+ED+' バージョン 1.0 (webOS)'),clear:()=>out.innerHTML='',exit:()=>w.close()};
+  date:()=>pr(new Date().toLocaleString('ja-JP')),ver:()=>pr('Mado OS'+ED+' バージョン 2.0 (webOS)'),clear:()=>out.innerHTML='',exit:()=>w.close()};
  Object.assign(C,{dir:C.ls,type:C.cat,del:C.rm,cls:C.clear,start:C.open});
  const runLine=raw=>{raw=String(raw||'').trim();if(!HL)pr($('.ps',b).textContent+raw);const end=()=>{ps();T.scrollTop=T.scrollHeight};if(!raw){end();return Promise.resolve()}
   if(!HL){hist.push(raw);hi=hist.length}const[c,...a]=raw.split(/\s+/);let f=C[c.toLowerCase()];
@@ -1643,6 +1784,58 @@ term:{name:'ターミナル',ic:IC.term,w:700,h:420,init(b,w,arg){
  if(HL)return{exec,stop:()=>{alive=false},onClose:()=>{alive=false}};
  T.onclick=()=>{if(!getSelection().toString())inp.focus()};setTimeout(()=>inp.focus(),30);
  const sub=(s,c)=>pr(s,c);NET.subs.add(sub);return{onClose:()=>{alive=false;NET.subs.delete(sub);waitRes&&waitRes('');keyRes&&keyRes()}}}},
+props:{name:'プロパティ',ic:IC.settings,w:420,h:520,hidden:1,init(b,w,arg){let p=norm(arg||'/');w.propPath=p;
+ b.innerHTML='<div class="set" style="flex-direction:column"><main style="flex:1;overflow:auto;padding:16px"></main><div class="row" style="display:flex;gap:8px;justify-content:flex-end;padding:10px 16px;border-top:1px solid var(--line)"><button class="btn out" data-a="open">開く</button><button class="btn out" data-a="dl" title="PC にダウンロード">'+IC.download+'</button><span style="flex:1"></span><button class="btn out" data-a="apply">適用</button><button class="btn pri" data-a="ok">OK</button></div></div>';
+ const main=$('main',b);
+ const draw=()=>{const ae=document.activeElement;if(ae&&main.contains(ae)&&ae.matches('[data-nm]')&&ae.value!==base(p))return;const n=get(p);if(!n){main.innerHTML='<p class="note">この項目は見つかりません（削除されたか、移動しました）</p>';$('[data-a=apply]',b).disabled=$('[data-a=open]',b).disabled=true;return}
+  w.setTitle((base(p)||'PC')+' のプロパティ');
+  let cnt='';if(n.t==='d'){let f=0,d=0;(function walk(x){for(const c of Object.values(x.c)){if(c.t==='d'){d++;walk(c)}else f++}})(n);cnt=`ファイル ${f} 個、フォルダー ${d} 個`}
+  const sz=sizeOf(n),where=n.t==='d'?'':n.blob?'大容量ストレージ（このブラウザ）':n.bin?'このセッションだけ（再起動すると消えます）':'仮想ディスク（このブラウザ）';
+  const meta=ext(p)==='mdx'&&n.t==='f'?mdxParse(n.d).meta:null;
+  const row=(k,v)=>`<div style="display:grid;grid-template-columns:7.5em 1fr;gap:8px;padding:6px 0;font-size:13px"><span style="color:var(--mute)">${esc(k)}</span><span style="word-break:break-all;user-select:text">${v}</span></div>`;
+  const hr='<hr style="border:0;border-top:1px solid var(--line);margin:8px 0">';
+  main.innerHTML=`<div style="display:flex;gap:14px;align-items:center;margin-bottom:12px"><span style="font-size:44px;display:grid;place-items:center;width:1em;height:1em;line-height:1">${n.t==='d'?IC.folder:iconFor(base(p),n)}</span>
+   <input class="inp" data-nm value="${esc(base(p))}" ${p==='/'?'disabled':''} style="flex:1"></div>
+   ${row('種類',esc(typeLabel(base(p),n)))}${n.t==='f'?row('プログラム',esc(openerLabel(p))):''}${hr}
+   ${row('場所',esc(madoToWin(parent(p))))}${row('サイズ',`${fmtB(sz)}（${sz.toLocaleString('ja-JP')} バイト）`)}${cnt?row('内容',esc(cnt)):''}${where?row('保存場所',esc(where)):''}${hr}
+   ${row('更新日時',n.m?esc(new Date(n.m).toLocaleString('ja-JP')):'—')}
+   ${meta?hr+row('アプリ名',esc(mdxName(p,meta)))+row('画面',/^(no|false|0|いいえ)$/i.test(meta.window||'')?'なし（コマンド用）':esc(`${meta.width||640} × ${meta.height||404}`))+(meta.files?row('開けるファイル',esc(meta.files)):'')+
+     `<label style="display:flex;gap:8px;align-items:center;padding:8px 0;font-size:13px"><input type="checkbox" data-su ${(CFG.startup||[]).includes(p)?'checked':''}> 起動時に自動で開く（スタートアップ）</label>`:''}`;
+  $('[data-a=apply]',b).disabled=p==='/';$('[data-a=open]',b).disabled=false;
+  const nm=$('[data-nm]',main);nm.onkeydown=e=>{if(e.key==='Enter')act('ok')}};
+ const apply=()=>{const nm=$('[data-nm]',main);if(!nm||p==='/')return true;const v=nm.value.trim();if(!v||v===base(p))return true;if(!ren(p,v)){toast('その名前は使えません');return false}
+  if(CFG.startup&&CFG.startup.includes(p)){CFG.startup[CFG.startup.indexOf(p)]=join(parent(p),v)}p=join(parent(p),v);w.propPath=p;
+  const su=$('[data-su]',main);return true};
+ const saveSu=()=>{const su=$('[data-su]',main);if(!su)return;const L=CFG.startup||(CFG.startup=[]),has=L.includes(p);if(su.checked&&!has)L.push(p);if(!su.checked&&has)L.splice(L.indexOf(p),1);applyCfg()};
+ const act=a=>{if(a==='open'){if(get(p))openPath(p);return}if(a==='dl'){downloadPaths([p]);return}if(a==='apply'){if(apply()){saveSu();draw()}}if(a==='ok'){if(apply()){saveSu();w.close()}}};
+ b.onclick=e=>{const x=e.target.closest('[data-a]');if(x&&!x.disabled)act(x.dataset.a)};
+ listeners.add(draw);draw();return{onClose:()=>listeners.delete(draw),onArgs:q=>{if(q){p=norm(q);w.propPath=p;draw()}}}}},
+viewer:{name:'ファイル ビューア',ic:IC.viewer,w:860,h:620,hidden:1,init(b,w,arg){const p=norm(arg||'');const n=get(p);const e=ext(p);w.setTitle(base(p)+' - ファイル ビューア');
+ b.innerHTML=`<div class="tool"><span class="note vinfo" style="flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-left:4px"></span><span class="vx" style="display:flex;gap:6px;align-items:center"></span>${n&&!n.bin?'<button class="btn" data-a="edit">'+IC.notepad+'<span class="lb">メモ帳で編集</span></button>':''}<button class="btn" data-a="dl">${IC.download}<span class="lb">ダウンロード</span></button></div><div class="vw" style="flex:1;min-height:0;overflow:auto;background:light-dark(#fff,#1c1f26)"></div>`;
+ const vw=$('.vw',b),vx=$('.vx',b),info=$('.vinfo',b);info.textContent=madoToWin(p);
+ $('.tool',b).addEventListener('click',ev=>{const x=ev.target.closest('[data-a]');if(!x)return;if(x.dataset.a==='edit')openApp('notepad',p);if(x.dataset.a==='dl')downloadPaths([p])});
+ const fail=m=>{vw.innerHTML=`<div class="exe"><p class="note">${esc(m)}</p></div>`};
+ if(!n)return fail('ファイルが見つかりません');
+ const text=()=>scriptText(p)??'';const bytes=()=>fileBytes(p);
+ const css='<style>.vdoc{max-width:860px;margin:0 auto;padding:28px 32px;line-height:1.75;font-size:15px;color:light-dark(#1b1f27,#e6e8ec)}.vdoc h1,.vdoc h2,.vdoc h3{line-height:1.3;margin:1.2em 0 .5em}.vdoc pre{background:light-dark(#f3f4f6,#11141a);padding:12px 14px;border-radius:8px;overflow:auto;font-size:13px}.vdoc code{background:light-dark(#f3f4f6,#11141a);padding:.1em .35em;border-radius:4px;font-size:.92em}.vdoc pre code{background:none;padding:0}.vdoc blockquote{margin:0;padding:4px 14px;border-left:4px solid var(--line);color:var(--mute)}.vdoc img{max-width:100%}.vdoc table,.vtab{border-collapse:collapse;font-size:13px}.vdoc td,.vdoc th,.vtab td,.vtab th{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}.vtab th{position:sticky;top:0;background:light-dark(#f3f4f6,#262a33);font-weight:600}.vtab td.n{color:var(--mute);background:light-dark(#fafafa,#20232b);text-align:right}.vslide{background:light-dark(#fff,#262a33);border:1px solid var(--line);border-radius:8px;padding:22px 26px;margin:0 auto 16px;max-width:760px;aspect-ratio:16/9;overflow:auto;box-shadow:0 2px 10px rgba(0,0,0,.08)}.vslide p{margin:.3em 0}.vtabs{display:flex;gap:4px;padding:6px 8px;border-top:1px solid var(--line);overflow-x:auto;flex:none}.vtabs button{border:1px solid var(--line);background:none;border-radius:6px;padding:3px 10px;color:inherit;font:inherit;font-size:12px;white-space:nowrap}.vtabs button.on{background:color-mix(in srgb,var(--acc) 18%,transparent);border-color:var(--acc)}</style>';
+ const table=(rows,head=true)=>{const max=Math.max(0,...rows.map(r=>r.length));const cols=Array.from({length:max},(_,i)=>colName(i));
+  return `<table class="vtab"><thead><tr><th></th>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,5000).map((r,i)=>`<tr><td class="n">${i+1}</td>${cols.map((_,j)=>`<td>${esc(r[j]??'')}</td>`).join('')}</tr>`).join('')}</tbody></table>${rows.length>5000?'<p class="note" style="padding:8px">最初の 5000 行だけ表示しています</p>':''}`};
+ (async()=>{try{
+  if(e==='pdf'){vw.style.background='light-dark(#e9ebef,#15171c)';await viewPdf(vw,vx,bytes(),p,info);return}
+  if(['md','markdown'].includes(e)){vw.innerHTML=css+`<div class="vdoc">${mdToHtml(text())}</div>`;vw.querySelectorAll('a[href]').forEach(a=>a.onclick=ev=>{ev.preventDefault();const h=a.getAttribute('href');if(/^https?:/i.test(h))openApp('browser',h);else{const q=h.startsWith('/')?norm(h):join(parent(p),h);if(get(q))openPath(q)}});return}
+  if(['csv','tsv'].includes(e)){const rows=parseCsv(text(),e==='tsv'?'\t':null);info.textContent=`${madoToWin(p)} ・ ${rows.length} 行`;vw.innerHTML=css+table(rows);return}
+  if(e==='json'){let o;try{o=JSON.parse(text())}catch(er){vw.innerHTML=css+`<div class="vdoc"><p class="note">JSON として読めませんでした: ${esc(er.message)}</p><pre>${esc(text())}</pre></div>`;return}vw.innerHTML=css+`<div class="vdoc" style="max-width:none"><pre>${jsonHtml(o)}</pre></div>`;return}
+  if(['ttf','otf','woff','woff2'].includes(e)){const ff=new FontFace('mado-preview-'+Date.now(),bytes());await ff.load();document.fonts.add(ff);
+   vw.innerHTML=css+`<div class="vdoc" style="font-family:'${ff.family}'"><p style="font-size:42px;line-height:1.2;margin:0 0 12px">${esc(base(p).replace(/\.[^.]+$/,''))}</p>${[14,20,28,40,56].map(z=>`<p style="font-size:${z}px;line-height:1.3;margin:.3em 0">あいうえお 漢字カナ ABC abc 0123</p>`).join('')}<p style="font-size:20px">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 !?&amp;@#%()[]</p></div>`;return}
+  if(['docx','xlsx','pptx'].includes(e)){const bt=bytes();if(!bt)return fail('このファイルの中身が見つかりません');const zs=await unzip(bt),Z={};for(const f of zs)Z[f.name]=f.content;
+   const xml=nm=>Z[nm]?new DOMParser().parseFromString(new TextDecoder().decode(Z[nm]),'application/xml'):null;
+   if(e==='docx'){vw.innerHTML=css+`<div class="vdoc">${docxHtml(xml('word/document.xml'),Z,xml('word/_rels/document.xml.rels'))}</div>`;return}
+   if(e==='pptx'){const sl=pptxSlides(xml,Z);info.textContent=`${madoToWin(p)} ・ スライド ${sl.length} 枚`;vw.style.background='light-dark(#e9ebef,#15171c)';vw.innerHTML=css+`<div style="padding:16px">${sl.map((h,i)=>`<div class="note" style="max-width:760px;margin:0 auto 4px">${i+1}</div><div class="vslide">${h||'<p class="note">（文字のないスライド）</p>'}</div>`).join('')||'<p class="note">スライドがありません</p>'}</div>`;return}
+   if(e==='xlsx'){const sheets=xlsxSheets(xml,Z);if(!sheets.length)return fail('シートがありません');b.lastElementChild.style.flex='1';
+    const tabs=document.createElement('div');tabs.className='vtabs';b.append(tabs);let cur=0;const show=i=>{cur=i;vw.innerHTML=css+table(sheets[i].rows);info.textContent=`${madoToWin(p)} ・ ${sheets[i].name}`;tabs.innerHTML=sheets.map((s2,j)=>`<button data-s="${j}" class="${j===i?'on':''}">${esc(s2.name)}</button>`).join('')};
+    tabs.onclick=ev=>{const x=ev.target.closest('[data-s]');if(x)show(+x.dataset.s)};show(0);return}}
+  fail('このファイルは表示できません')}catch(er){fail('表示できませんでした: '+(er&&er.message||er))}})();
+ return{}}},
 tm:{name:'タスク マネージャー',ic:IC.tm,w:620,h:400,single:1,init(b,w){let sel=null;
  b.innerHTML='<div class="tool"><span style="flex:1;padding-left:4px" class="sum"></span><button class="btn out" data-a="end">タスクを終了</button></div><div class="tm"><table><thead><tr><th>名前</th><th>状態</th><th>ID</th></tr></thead><tbody></tbody></table></div>';
  const draw=()=>{const fs=sizeOf(FS);$('.sum',b).textContent=`実行中 ${WM.wins.size} ・ ストレージ使用量 ${fmtB(fs)} ・ セッション内バイナリ ${MEM.size} 件`;
@@ -1660,23 +1853,23 @@ settings:{name:'設定',ic:IC.settings,w:820,h:540,single:1,init(b,w,arg){
   <div class="card"><div><b>モード</b><p>ウィンドウとタスクバーの明るさ</p></div><select class="inp" id="thm"><option value="auto">自動</option><option value="light">ライト</option><option value="dark">ダーク</option></select></div>
   <div class="card"><div><b>アニメーション</b><p>ウィンドウやメニューの動き。Windows の「アニメーション効果」がオフでも動かすには「オン」</p></div><select class="inp" id="mot"><option value="on">オン</option><option value="auto">Windows の設定に合わせる</option><option value="off">オフ</option></select></div>
   <div class="card"><div><b>アクセント カラー</b><p>ボタンや選択範囲の色</p></div><div class="sw">${ACCS.map(c=>`<button data-c="${c}" class="${c===CFG.acc?'on':''}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div></div>`;
-  if(pg==='sys')main.innerHTML=`<h2>システム</h2>${brCard()}<div class="card"><div><b>PC名</b><p>ほかのPCから「send PC名 メッセージ」で届く名前。${NET.ready?'オンライン':'未接続'}</p></div><form id="pcf" style="display:flex;gap:8px"><input class="inp" name="n" value="${esc(NET.user)}" maxlength="20" style="width:12em"><button class="btn out">変更</button></form></div><div class="card"><div><b>ストレージ</b><p>このブラウザーに保存されている仮想ディスクの使用量</p></div><span>${fmtB(sizeOf(FS))}</span></div>
+  if(pg==='sys')main.innerHTML=`<h2>システム</h2>${brCard()}<div class="card"><div><b>PC名</b><p>ほかのPCから「send PC名 メッセージ」で届く名前。${NET.ready?'オンライン':'未接続'}</p></div><form id="pcf" style="display:flex;gap:8px"><input class="inp" name="n" value="${esc(NET.user)}" maxlength="20" style="width:12em"><button class="btn out">変更</button></form></div><div class="card"><div><b>ストレージ</b><p>このブラウザに保存されている仮想ディスクの使用量（大きなファイルは1つ 2GB まで保存できます）</p></div><span>${fmtB(sizeOf(FS))}</span></div>
   <div class="card"><div><b>ディスクを初期化</b><p>すべてのファイルを消して最初の状態に戻します</p></div><button class="btn out" id="rst">初期化</button></div>
   <div class="card"><div><b>画面</b><p>${innerWidth} × ${innerHeight} ・ 倍率 ${devicePixelRatio}</p></div></div>`;
-  if(pg==='about')main.innerHTML=`<h2>バージョン情報</h2><div class="card" style="justify-content:flex-start"><span style="font-size:56px">${IC.start}</span><div><b style="font-size:18px">Mado OS${ED}</b><p>バージョン 1.0${SJON===1?' ・ このPCの Mado Server で動いています':' ・ ブラウザー上で動く webOS'}</p></div></div>
+  if(pg==='about')main.innerHTML=`<h2>バージョン情報</h2><div class="card" style="justify-content:flex-start"><span style="font-size:56px">${IC.start}</span><div><b style="font-size:18px">Mado OS${ED}</b><p>バージョン 2.0${SJON===1?' ・ このPCの Mado Server で動いています':' ・ ブラウザ上で動く webOS'}</p></div></div>
   <div class="card"><div><b>Windows のファイル</b><p>.bat・.vbs・.js・.ps1・.reg・.zip・DOS プログラムなどに対応 ・ Windows の .exe は実行できません</p></div></div>
-  <div class="card"><div><b>ブラウザー</b><p>${esc(navigator.userAgent)}</p></div></div>`;
+  <div class="card"><div><b>ブラウザ</b><p>${esc(navigator.userAgent)}</p></div></div>`;
   const th=$('#thm',main);if(th){th.value=CFG.theme;th.onchange=()=>{CFG.theme=th.value;applyCfg()}}
   const mo=$('#mot',main);if(mo){mo.value=CFG.motion;mo.onchange=()=>{CFG.motion=mo.value;applyCfg();toast(mo.value==='off'?'アニメーションをオフにしました':'アニメーションをオンにしました')}}
   brBind(main);
   const pf=$('#pcf',main);if(pf)pf.onsubmit=e=>{e.preventDefault();const n=pf.n.value.trim();if(!okName(n))return toast('PC名は2〜20文字、空白なしで入れてください');if(n===NET.user)return;const old=NET.user;netStart(n).then(()=>{toast('PC名を「'+n+'」に変更しました');draw()}).catch(er=>{toast(er.message);netStart(old).catch(()=>{});draw()})};
-  const r=$('#rst',main);if(r)r.onclick=async()=>{if(await confirmDlg('仮想ディスクを初期化しますか？すべてのファイルが消えます。','初期化')){FS=defFS();MEM.clear();saveFS();emit();draw();toast('初期化しました')}}};
+  const r=$('#rst',main);if(r)r.onclick=async()=>{if(await confirmDlg('仮想ディスクを初期化しますか？すべてのファイルが消えます。','初期化')){FS=defFS();MEM.clear();saveFS();emit();blobGC();draw();toast('初期化しました')}}};
  nav.onclick=e=>{const x=e.target.closest('button');if(x){pg=x.dataset.p;draw()}};
  main.onclick=e=>{const x=e.target.closest('[data-w],[data-c]');if(!x)return;if(x.dataset.w)CFG.wall=+x.dataset.w;if(x.dataset.c)CFG.acc=x.dataset.c;applyCfg();draw()};
  draw();return{onArgs:p=>{if(p){pg=p;draw()}},onClose:()=>{BR.subs.delete(brSub);clearInterval(brIv)}}}},
-browser:{name:'Mado ブラウザー',ic:IC.browser,w:1000,h:640,init(b,w,arg){
+browser:{name:'Mado ブラウザ',ic:IC.browser,w:1000,h:640,init(b,w,arg){
  const ENG={google:['Google','https://www.google.com/search?q='],ddg:['DuckDuckGo','https://duckduckgo.com/?q='],ddgl:['DuckDuckGo（軽量版）','https://html.duckduckgo.com/html/?q='],bing:['Bing','https://www.bing.com/search?q=']};
- const S=Object.assign({home:'mado://newtab',proxy:'',mp:'',tok:'',eng:'google',bm:[{t:'Google',u:'https://www.google.com/webhp?igu=1'},{t:'Wikipedia',u:'https://ja.wikipedia.org/'},{t:'履歴',u:'mado://history'},{t:'設定',u:'mado://settings'},{t:'このブラウザーについて',u:'mado://about'}],hist:[]},LS.get('mado.br',{}));
+ const S=Object.assign({home:'mado://newtab',proxy:'',mp:'',tok:'',eng:'google',bm:[{t:'Google',u:'https://www.google.com/webhp?igu=1'},{t:'Wikipedia',u:'https://ja.wikipedia.org/'},{t:'履歴',u:'mado://history'},{t:'設定',u:'mado://settings'},{t:'このブラウザについて',u:'mado://about'}],hist:[]},LS.get('mado.br',{}));
  if(!ENG[S.eng])S.eng='google'
  const save=()=>LS.set('mado.br',S);
  if(LS.get('mado.br.v2',0)&&!LS.get('mado.br.v3',0)){if(S.eng==='ddg')S.eng='google';S.bm.forEach(x=>{if(x.u==='https://duckduckgo.com/'){x.t='Google';x.u='https://www.google.com/webhp?igu=1'}});LS.set('mado.br.v3',1);save()}
@@ -1724,7 +1917,7 @@ browser:{name:'Mado ブラウザー',ic:IC.browser,w:1000,h:640,init(b,w,arg){
  function sync(){const t=cur;if(!t)return;if(document.activeElement!==addr)addr.value=t.url==='mado://newtab'?'':t.url;
   $('.lk',b).innerHTML=isInt(t.url)?IC.browser:/^https:/.test(t.url)?IC.lock:IC.warn;$('.lk',b).title=isInt(t.url)?'Mado の内部ページ':/^https:/.test(t.url)?'保護された通信':'保護されていない通信';
   const on=S.bm.some(x=>x.u===t.url),st=$('[data-a=star]',b);st.innerHTML=on?IC.starOn:IC.star;st.classList.toggle('on',on);
-  $('[data-a=back]',b).disabled=t.i<=0;$('[data-a=fwd]',b).disabled=t.i>=t.h.length-1;w.setTitle(t.title+' - Mado ブラウザー');drawBm()}
+  $('[data-a=back]',b).disabled=t.i<=0;$('[data-a=fwd]',b).disabled=t.i>=t.h.length-1;w.setTitle(t.title+' - Mado ブラウザ');drawBm()}
  function drawBm(){bmb.innerHTML=S.bm.map(x=>`<button data-go="${esc(x.u)}" title="${esc(x.u)}">${fvh(x.u)}<span>${esc(x.t)}</span></button>`).join('')}
  function go(t,u,push=true){if(push){t.h=t.h.slice(0,t.i+1);t.h.push(u);t.i++}load(t)}
  function load(t){const u=t.h[t.i];t.url=u;
@@ -1758,16 +1951,16 @@ browser:{name:'Mado ブラウザー',ic:IC.browser,w:1000,h:640,init(b,w,arg){
    if(t===cur)setTimeout(()=>{if(document.activeElement!==addr)$('.srch input',v)?.focus()},60);return '新しいタブ'}
   if(pg==='history'){v.innerHTML=`<div class="ip"><div class="iph"><h2>履歴</h2><button class="btn out" data-act="clrh">履歴を消去</button></div>${S.hist.map(x=>`<button class="lr" data-go="${esc(x.u)}"><span class="tm">${new Date(x.at).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span>${fvh(x.u)}<b>${esc(x.t)}</b><span class="u">${esc(x.u)}</span></button>`).join('')||'<p class="note">履歴はありません</p>'}</div>`;return '履歴'}
   if(pg==='bookmarks'){v.innerHTML=`<div class="ip"><h2>ブックマーク</h2>${S.bm.map((x,i)=>`<div class="lr"><button class="lr" style="padding:0" data-go="${esc(x.u)}">${fvh(x.u)}<b>${esc(x.t)}</b><span class="u">${esc(x.u)}</span></button><button class="cx" data-del="${i}" title="削除">${IC.x}</button></div>`).join('')||'<p class="note">ブックマークはありません。アドレスバーの☆で追加できます。</p>'}</div>`;return 'ブックマーク'}
-  if(pg==='settings'){v.innerHTML=`<div class="ip"><h2>ブラウザーの設定</h2><form class="bset">
+  if(pg==='settings'){v.innerHTML=`<div class="ip"><h2>ブラウザの設定</h2><form class="bset">
    <div class="card"><div><b>ホームページ</b><p>起動時と ⌂ ボタンで開くページ</p></div><input class="inp" name="home" style="width:min(320px,100%)"></div>
    <div class="card"><div><b>検索エンジン</b><p>アドレスバーに URL 以外を入れたときに使います</p></div><select class="inp" name="eng">${Object.entries(ENG).map(([k,x])=>`<option value="${k}">${x[0]}</option>`).join('')}</select></div>
    <div class="card"><div><b>プロキシ</b><p>${SJON===1?'Mado Server（Scramjet）で、すべてのサイトをプロキシ経由で表示しています':SJON===2?'P2P ブリッジで PC の Mado Server につなぎ、プロキシ経由で表示しています。ブリッジコードは設定 → システム で変えられます':'使っていません。Mado Server から Mado OS を開くと、自動でプロキシ（Scramjet）を使います'}</p></div></div>
    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn out" data-act="reset">閲覧データを消去</button><button class="btn pri">保存</button></div></form></div>`;
    const f=$('.bset',v);f.home.value=S.home;f.eng.value=S.eng;return '設定'}
-  if(pg==='about'){v.innerHTML=`<div class="ip"><div class="card" style="justify-content:flex-start"><span style="font-size:56px">${IC.browser}</span><div><b style="font-size:18px">Mado ブラウザー</b><p>バージョン 1.0 ・ Mado OS 内蔵</p></div></div>
-   <div class="card"><div><b>仕組み</b><p>タブごとにページを iframe で表示します。履歴とブックマークはこのブラウザーの中に保存されます。</p></div></div>
+  if(pg==='about'){v.innerHTML=`<div class="ip"><div class="card" style="justify-content:flex-start"><span style="font-size:56px">${IC.browser}</span><div><b style="font-size:18px">Mado ブラウザ</b><p>バージョン 2.0 ・ Mado OS 内蔵</p></div></div>
+   <div class="card"><div><b>仕組み</b><p>タブごとにページを iframe で表示します。履歴とブックマークはこのブラウザの中に保存されます。</p></div></div>
    <div class="card"><div><b>表示できないサイトについて</b><p>多くの大手サイトは、他のページの中に埋め込まれるのを禁止しています。Mado Server（mado-server フォルダー）から Mado OS を開くと、オープンソースのプロキシ Scramjet を使って、ページの JavaScript まで書き換えて表示します。Claude のプレビューや GitHub Pages からはプロキシを使えません。</p></div></div>
-   <div class="card"><div><b>ショートカット</b><p>Ctrl+T 新しいタブ ・ Ctrl+W タブを閉じる ・ Ctrl+L アドレスバー ・ Ctrl+Tab 次のタブ ・ F5 再読み込み ・ Alt+←/→ 戻る/進む</p></div></div></div>`;return 'このブラウザーについて'}
+   <div class="card"><div><b>ショートカット</b><p>Ctrl+T 新しいタブ ・ Ctrl+W タブを閉じる ・ Ctrl+L アドレスバー ・ Ctrl+Tab 次のタブ ・ F5 再読み込み ・ Alt+←/→ 戻る/進む</p></div></div></div>`;return 'このブラウザについて'}
   if(pg==='file'){const p=norm(rest),n=get(p);if(n&&n.t==='f'){const e=ext(p);
    if(['html','htm','xhtml','mht','mhtml'].includes(e)){v.innerHTML='<iframe sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe>';const h=scriptText(p)||'';$('iframe',v).srcdoc=localHTML(h,parent(p));const tm=h.match(/<title[^>]*>([^<]*)/i);if(tm&&tm[1].trim())return tm[1].trim().slice(0,100)}
    else if(['png','jpg','jpeg','gif','webp','bmp'].includes(e)){v.innerHTML='<div class="ph" style="flex:1"><img alt=""></div>';$('img',v).src=n.d||(MEM.has(p)?URL.createObjectURL(new Blob([MEM.get(p)])):'')}
@@ -1782,7 +1975,7 @@ browser:{name:'Mado ブラウザー',ic:IC.browser,w:1000,h:640,init(b,w,arg){
  $('.bt',b).onclick=e=>{const btn=e.target.closest('[data-a]');if(!btn)return;const a=btn.dataset.a,t=cur;
   if(a==='back'&&t.i>0){t.i--;load(t)}if(a==='fwd'&&t.i<t.h.length-1){t.i++;load(t)}if(a==='rel')load(t);if(a==='home')go(t,S.home);
   if(a==='star'){const k=S.bm.findIndex(x=>x.u===t.url);if(k>=0){S.bm.splice(k,1);toast('ブックマークから削除しました')}else{S.bm.push({t:t.title,u:t.url});toast('ブックマークに追加しました');anim(btn,[{transform:'scale(1.4) rotate(-12deg)'},{transform:'none'}],{duration:350,easing:'cubic-bezier(.3,1.6,.5,1)'})}save();sync()}
-  if(a==='menu'){const r=btn.getBoundingClientRect();menu(r.right-230,r.bottom+4,[{t:'新しいタブ',ic:IC.plus,f:()=>newTab()},{t:'新しいウィンドウ',ic:IC.browser,f:()=>openApp('browser')},'-',{t:'履歴',ic:IC.clock,f:()=>newTab('mado://history')},{t:'ブックマーク',ic:IC.star,f:()=>newTab('mado://bookmarks')},{t:'設定',ic:IC.settings,f:()=>newTab('mado://settings')},{t:'このブラウザーについて',ic:IC.info,f:()=>newTab('mado://about')},...(isInt(t.url)?[]:['-',{t:'外部のブラウザーで開く',ic:IC.ext,f:()=>{const l=document.createElement('a');l.href=t.url;l.target='_blank';l.rel='noopener';l.click()}}])])}};
+  if(a==='menu'){const r=btn.getBoundingClientRect();menu(r.right-230,r.bottom+4,[{t:'新しいタブ',ic:IC.plus,f:()=>newTab()},{t:'新しいウィンドウ',ic:IC.browser,f:()=>openApp('browser')},'-',{t:'履歴',ic:IC.clock,f:()=>newTab('mado://history')},{t:'ブックマーク',ic:IC.star,f:()=>newTab('mado://bookmarks')},{t:'設定',ic:IC.settings,f:()=>newTab('mado://settings')},{t:'このブラウザについて',ic:IC.info,f:()=>newTab('mado://about')},...(isInt(t.url)?[]:['-',{t:'外部のブラウザで開く',ic:IC.ext,f:()=>{const l=document.createElement('a');l.href=t.url;l.target='_blank';l.rel='noopener';l.click()}}])])}};
  const goEl=(e,bg)=>{const g=e.target.closest('[data-go]');if(!g)return false;e.preventDefault();bg?newTab(g.dataset.go,true):go(cur,g.dataset.go);return true};
  bmb.onclick=e=>goEl(e);bmb.onauxclick=e=>{if(e.button===1)goEl(e,true)};root.onauxclick=e=>{if(e.button===1)goEl(e,true)};
  root.onclick=e=>{if(goEl(e,e.ctrlKey||e.metaKey))return;
@@ -1792,7 +1985,7 @@ browser:{name:'Mado ブラウザー',ic:IC.browser,w:1000,h:640,init(b,w,arg){
   const hx=e.target.closest('.hx');if(hx){cur.noHint=true;const h=hx.closest('.hint');anim(h,[{opacity:1},{opacity:0,marginTop:-h.offsetHeight+'px'}],{duration:200,easing:'ease-in'});setTimeout(()=>h.remove(),190)}};
  root.onsubmit=e=>{e.preventDefault();const f=e.target;
   if(f.classList.contains('brform')){const c=f.code.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==10)return toast('ブリッジコードは10文字です');BR.remote=c.slice(0,5)+'-'+c.slice(5);LS.set('mado.bridge.remote',BR.remote);toast('ブリッジコードを保存しました');load(cur);return}if(f.classList.contains('srch'))go(cur,resolve($('input',f).value));
-  if(f.classList.contains('bset')){S.home=f.home.value.trim()||'mado://newtab';S.eng=f.eng.value;save();drawBm();toast('ブラウザーの設定を保存しました')}};
+  if(f.classList.contains('bset')){S.home=f.home.value.trim()||'mado://newtab';S.eng=f.eng.value;save();drawBm();toast('ブラウザの設定を保存しました')}};
  b.addEventListener('keydown',e=>{const k=e.key.toLowerCase(),c=e.ctrlKey||e.metaKey;
   if(c&&k==='t'){e.preventDefault();newTab()}else if(c&&k==='w'){e.preventDefault();closeTab(cur)}else if(c&&k==='l'){e.preventDefault();addr.focus()}
   else if(c&&k==='tab'){e.preventDefault();const i=tabs.indexOf(cur);show(tabs[(i+(e.shiftKey?-1:1)+tabs.length)%tabs.length])}
@@ -1808,8 +2001,8 @@ browser:{name:'Mado ブラウザー',ic:IC.browser,w:1000,h:640,init(b,w,arg){
  newTab(arg);return{newTab,onClose:()=>{removeEventListener('message',onMsg);BR.subs.delete(brWatch)}}}},
 wine:{name:'Windowsアプリ実行',ic:IC.wine,w:680,h:600,single:1,hidden:1,init(b,w,arg){
  const FMT=[['.bat .cmd','バッチ ファイル','コマンド プロンプトとして実行',1],['.vbs','VBScript','実行（MsgBox・InputBox など）',1],['.js','JScript','Windows Script Host として実行',1],['.ps1','PowerShell','実行（Write-Host・Read-Host など）',1],
-  ['.exe .com（DOS）','DOS プログラム','DOSBox で実行',DOS_OK()],['.reg','レジストリ','Mado のレジストリに追加',1],['.lnk','ショートカット','リンク先を開く',1],['.url','インターネット ショートカット','ブラウザーで開く',1],['.zip','圧縮フォルダー','展開してから実行',1],
-  ['.exe（Windows）','Windows アプリ','Boxedwine で実行（32 ビットまで）',SJON>0],['.msi','インストーラー','Boxedwine で実行',SJON>0],['.html .htm','HTML','ブラウザーで開く（画像・CSS も読み込む）',1],['.hta','HTML アプリ','専用ウィンドウで実行',1]];
+  ['.exe .com（DOS）','DOS プログラム','DOSBox で実行',DOS_OK()],['.reg','レジストリ','Mado のレジストリに追加',1],['.lnk','ショートカット','リンク先を開く',1],['.url','インターネット ショートカット','ブラウザで開く',1],['.zip','圧縮フォルダー','展開してから実行',1],
+  ['.exe（Windows）','Windows アプリ','Boxedwine で実行（32 ビットまで）',SJON>0],['.msi','インストーラー','Boxedwine で実行',SJON>0],['.html .htm','HTML','ブラウザで開く（画像・CSS も読み込む）',1],['.hta','HTML アプリ','専用ウィンドウで実行',1]];
  b.innerHTML=`<div class="exe"><div class="drop"><span style="font-size:44px">${IC.exe}</span><b>Windows のファイルをここにドロップ</b><p class="note">.exe・.msi・.bat・.vbs・.ps1・.html・.reg・.lnk・.zip など、形式を見分けて実行します。</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn pri" data-a="pick">ファイルを選ぶ</button><button class="btn out" data-a="fs">PC 内から選ぶ</button></div></div><div class="res"></div>
  <details><summary style="cursor:pointer;font-weight:700;font-size:13px;padding:4px 0">対応している形式</summary><div class="kv" style="grid-template-columns:minmax(0,10em) minmax(0,9em) minmax(0,1fr);margin-top:8px">${FMT.map(([e,n,d,ok])=>`<span style="font:12px ui-monospace,monospace">${esc(e)}</span><span>${esc(n)}</span><span style="color:${ok?'inherit':'var(--mute)'}">${ok?'':'△ '}${esc(d)}</span>`).join('')}</div>${DOS_OK()?'':'<p class="note" style="margin-top:8px">DOS プログラムは Mado Server から開いた Mado OS で動きます。</p>'}</details></div>`;
  const drop=$('.drop',b),res=$('.res',b);
@@ -1830,7 +2023,7 @@ wine:{name:'Windowsアプリ実行',ic:IC.wine,w:680,h:600,single:1,hidden:1,ini
   <div class="card" id="bwc"></div>`);bwCard(p,info)};
  const bwCard=async(p,info)=>{const c=$('#bwc',res);if(!c)return;const st=await bwStatus();if(!c.isConnected)return;
   const can=!info||(!info.is64&&!info.dotnet);
-  if(st.state==='ready'){c.innerHTML=`<div><b>実行</b><p>${can?'Boxedwine（ブラウザー版 Wine）で起動します。起動まで数十秒かかることがあります':'このアプリは動かない見込みが高いですが、試すことはできます'}</p></div><button class="btn pri" data-x>実行</button>`;$('[data-x]',c).onclick=()=>runExe(p);return}
+  if(st.state==='ready'){c.innerHTML=`<div><b>実行</b><p>${can?'Boxedwine（ブラウザ版 Wine）で起動します。起動まで数十秒かかることがあります':'このアプリは動かない見込みが高いですが、試すことはできます'}</p></div><button class="btn pri" data-x>実行</button>`;$('[data-x]',c).onclick=()=>runExe(p);return}
   if(st.state==='downloading'){const pc=st.total?Math.floor(st.got/st.total*100):0;c.innerHTML=`<div style="flex:1"><b>実行エンジンを準備中…</b><p>${esc(st.file)} ${st.total?pc+'%':(st.got/1048576).toFixed(0)+' MB'}</p><div style="height:6px;background:var(--hov);border-radius:3px;margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--acc);transition:width .4s"></div></div></div>`;setTimeout(()=>bwCard(p,info),1000);return}
   if(SJON===1){c.innerHTML=`<div><b>実行エンジンが必要です</b><p>${st.state==='error'?'前回の準備に失敗しました: '+esc(st.error||'')+'<br>':''}Windows アプリを動かす Boxedwine と Windows 環境（合わせて数十〜100MB 程度）を、このPCに一度だけダウンロードします。</p></div><button class="btn pri" data-i>準備する</button>`;$('[data-i]',c).onclick=async()=>{await bwInstall();bwCard(p,info)};return}
   c.innerHTML=`<div><b>実行</b><p>${SJON===2?'この web フォルダーには実行エンジンが入っていません。PC の Mado Server で準備してから web フォルダーを作り直してください。':'Windows アプリは Mado Server から開いた Mado OS で動きます。'}</p></div><button class="btn out" disabled style="opacity:.5">実行</button>`};
@@ -1874,8 +2067,8 @@ hta:{name:'HTML アプリケーション',ic:IC.wine,w:800,h:600,hidden:1,init(b
 media:{name:'メディア プレーヤー',ic:sv('<rect x="3" y="5" width="26" height="22" rx="4" fill="#e8590c"/><path d="M13 11v10l9-5z" fill="#fff"/>'),w:640,h:420,init(b,w,arg){
  b.innerHTML='<div class="mp" style="flex:1;display:grid;place-items:center;background:#111;color:#ddd;min-height:0"></div><div class="tool" style="border-top:1px solid var(--line);border-bottom:0"><button class="btn" data-a="open">'+IC.upload+'開く</button><span class="note mpn" style="flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></span></div>';
  const box=$('.mp',b);let url=null;
- const play=p=>{const k=mediaKind(p),bytes=fileBytes(p);if(!k||!bytes){box.innerHTML='<p class="note" style="color:#aaa">このファイルは再生できません</p>';return}
-  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([bytes],{type:MIME[ext(p)]||(k+'/'+ext(p))}));w.setTitle(base(p)+' - メディア プレーヤー');$('.mpn',b).textContent=madoToWin(p);
+ const play=p=>{const k=mediaKind(p),bl=fileBlob(p);if(!k||!bl){box.innerHTML='<p class="note" style="color:#aaa">このファイルは再生できません</p>';return}
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(bl.type?bl:new Blob([bl],{type:MIME[ext(p)]||(k+'/'+ext(p))}));w.setTitle(base(p)+' - メディア プレーヤー');$('.mpn',b).textContent=madoToWin(p);
   box.innerHTML=k==='audio'?`<div style="display:grid;gap:18px;justify-items:center;width:min(520px,90%)"><span style="font-size:72px">${IC.media||''}</span><b style="font-size:16px;text-align:center;word-break:break-all"></b><audio controls autoplay style="width:100%"></audio></div>`:'<video controls autoplay style="max-width:100%;max-height:100%"></video>';
   const el=$(k,box);applyVol(el);el.onvolumechange=()=>{if(Math.abs(el.volume*100-CFG.vol)>1||el.muted!==!!CFG.mute){CFG.vol=Math.round(el.volume*100);CFG.mute=el.muted;saveVol()}};el.src=url;const t=$('b',box);if(t)t.textContent=base(p);el.play?.().catch(()=>{})};
  $('[data-a=open]',b).onclick=async()=>{const[f]=await pickFiles('audio/*,video/*',false);if(f)play(await importFile('/Downloads',f))};
@@ -1920,14 +2113,14 @@ function parsePE(buf){const v=new DataView(buf),u8=new Uint8Array(buf);
   time:ts?new Date(ts*1000).toLocaleString('ja-JP'):'-',sections:secs.map(s=>s.nm),imports,osv:v.getUint16(oh+40,true)+'.'+v.getUint16(oh+42,true)}}
 function verdict(i){
  if(i.is16)return{c:'mid',t:'16-bit / DOS',d:'古い 16-bit・DOS のプログラムです。Boxedwine や DOS エミュレーターなら動く可能性があります。'};
- if(i.dotnet)return{c:'ng',t:'動かすのは難しい',d:'.NET のアプリです。ブラウザー版 Wine では .NET ランタイムの用意が重く、まず動きません。'};
+ if(i.dotnet)return{c:'ng',t:'動かすのは難しい',d:'.NET のアプリです。ブラウザ版 Wine では .NET ランタイムの用意が重く、まず動きません。'};
  if(i.is64)return{c:'ng',t:'未対応（64-bit）',d:'64-bit のアプリです。Boxedwine は 32-bit までなので、このままでは動きません。'};
  if(!i.isX86)return{c:'ng',t:'未対応 CPU',d:'x86 以外の CPU 向けです。'};
  const L=i.imports.map(d=>d.toLowerCase());const heavy=['d3d9.dll','d3d10.dll','d3d11.dll','d3d12.dll','dxgi.dll','vulkan-1.dll','opengl32.dll','mfplat.dll'].filter(d=>L.includes(d));
  const vc=L.filter(d=>/^(msvcp|vcruntime)\d+/.test(d));
  if(heavy.length)return{c:'mid',t:'条件つきで可能',d:`32-bit ですが ${heavy.join(', ')} を使うため、3D 描画が重く動かないことがあります。`};
  if(vc.length)return{c:'mid',t:'条件つきで可能',d:`32-bit の Win32 アプリです。${vc.join(', ')} などのランタイム DLL を一緒に入れれば動く見込みがあります。`};
- return{c:'ok',t:'動く見込みが高い',d:'標準的な 32-bit の Win32 アプリです。ブラウザー版 Wine（Boxedwine）で動く可能性が高いです。'}}
+ return{c:'ok',t:'動く見込みが高い',d:'標準的な 32-bit の Win32 アプリです。ブラウザ版 Wine（Boxedwine）で動く可能性が高いです。'}}
 
 /* ---------- boot ---------- */
 applyCfg();renderDesk();renderBar();updNet();
