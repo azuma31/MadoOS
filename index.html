@@ -1606,11 +1606,16 @@ function xlsxSheets(xml,Z){const ss=xEls(xml('xl/sharedStrings.xml'),'si').map(s
    for(const c of xKids(row,'c')){const ref=c.getAttribute('r');if(ref){const L=ref.match(/^[A-Z]+/)[0];ci=[...L].reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1}if(ci>500)continue;
     const ty=c.getAttribute('t'),v=xKids(c,'v')[0]?.textContent??'';r[ci]=ty==='s'?ss[+v]??'':ty==='inlineStr'?xEls(c,'t').map(x=>x.textContent).join(''):ty==='b'?(v==='1'?'TRUE':'FALSE'):v;ci++}}
   for(let i=0;i<rows.length;i++)rows[i]=rows[i]||[];return{name:s.getAttribute('name')||'Sheet',rows}})}
-let PDFJS=null;
+let PDFJS=null,PDF_ASSETS=null;
 async function viewPdf(vw,vx,bytes,p,info){if(!bytes)throw Error('このファイルの中身が見つかりません');const base0=SJON?SJB+'pdfjs/':'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/';
  try{if(!PDFJS){PDFJS=await import(base0+'build/pdf.min.mjs');PDFJS.GlobalWorkerOptions.workerSrc=base0+'build/pdf.worker.min.mjs'}}
  catch(e){PDFJS=null;const u=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));vw.innerHTML=`<iframe src="${u}" style="width:100%;height:100%;border:0"></iframe>`;info.textContent=madoToWin(p)+' ・ ブラウザの PDF 表示';return}
- const doc=await PDFJS.getDocument({data:bytes.slice(),cMapUrl:base0+'cmaps/',cMapPacked:true,standardFontDataUrl:base0+'standard_fonts/'}).promise;
+ const opt={data:bytes.slice(),cMapUrl:base0+'cmaps/',cMapPacked:true,standardFontDataUrl:base0+'standard_fonts/'};
+ if(SJON===2){// web フォルダー版: 文字データは pdf-assets.bin 1 つにまとめてある
+  const A=()=>PDF_ASSETS||(PDF_ASSETS=fetch(base0+'pdf-assets.bin').then(r=>{if(!r.ok)throw Error('pdf-assets.bin がありません');return r.arrayBuffer()}).then(ab=>{const n=new DataView(ab).getUint32(0,true);return{idx:JSON.parse(new TextDecoder().decode(new Uint8Array(ab,4,n))),buf:new Uint8Array(ab,4+n)}}).catch(e=>{PDF_ASSETS=null;throw e}));
+  const pick=async k=>{const a=await A(),e=a.idx[k];if(!e)throw Error(k+' がありません');return a.buf.slice(e[0],e[0]+e[1])};
+  Object.assign(opt,{useWorkerFetch:false,CMapReaderFactory:class{async fetch({name}){return{cMapData:await pick('cmaps/'+name+'.bcmap'),isCompressed:true}}},StandardFontDataFactory:class{async fetch({filename}){return pick('standard_fonts/'+filename)}}})}
+ const doc=await PDFJS.getDocument(opt).promise;
  const first=await doc.getPage(1),vp1=first.getViewport({scale:1});let scale=Math.min(2,Math.max(.3,(vw.clientWidth-40)/vp1.width));const pages=[];
  vx.innerHTML=`<span class="note vpg" style="white-space:nowrap">1 / ${doc.numPages}</span><button class="btn" data-z="-" title="縮小">−</button><span class="note vz" style="min-width:3.2em;text-align:center"></span><button class="btn" data-z="+" title="拡大">＋</button><button class="btn" data-z="fit" title="幅に合わせる">↔</button>`;
  const box=document.createElement('div');box.style.cssText='display:grid;justify-content:center;gap:14px;padding:16px';vw.innerHTML='';vw.append(box);
