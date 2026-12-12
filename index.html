@@ -468,7 +468,9 @@ function bootUI(msg,btn,spin){$('.sp',bootEl).style.display=spin?'':'none';$('.b
 function showBoot(){bootEl.style.display='grid';bootEl.offsetWidth;bootEl.style.opacity=1}
 function hideBoot(){bootEl.style.opacity=0;setTimeout(()=>{bootEl.style.display='none';bootEl.classList.remove('off')},500)}
 function goFull(){const d=document.documentElement;try{if(document.fullscreenEnabled&&!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{})}catch(e){}}
-function exitFull(){try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
+function exitFull(){try{if(document.fullscreenElement){exitFull.by=Date.now();document.exitFullscreen().catch(()=>{})}}catch(e){}}
+// 通知の許可を求められたときなど、ブラウザ側の都合で全画面が解除されたら、次のクリックで戻す
+document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement||Date.now()-(exitFull.by||0)<2000)return;if(bootEl.style.display==='none')armFullRestore()});
 function startDesktop(){hideBoot();sysSound('start');deskFirst=true;renderDesk();setTimeout(()=>deskFirst=false,2500);try{mdxStartup()}catch(e){}}
 $('.bbtn',bootEl).addEventListener('click',e=>{e.stopPropagation();const f=bootAct;if(!f)return;bootAct=null;f()});
 addEventListener('keydown',e=>{if(bootAct&&bootEl.style.display!=='none'&&document.activeElement===$('.bbtn',bootEl)&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const f=bootAct;bootAct=null;f()}});
@@ -656,16 +658,19 @@ class P2PSocket extends EventTarget{
  close(){if(this.readyState===3)return;this.readyState=2;try{this.c&&this.c.close()}catch(e){}this._closed()}}
 Object.assign(P2PSocket,{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3});
 if(SJON===2){const NWS=window.WebSocket;window.WebSocket=new Proxy(NWS,{construct(T,a){return String(a[0]).startsWith(BRURL)?new P2PSocket(a[0]):new T(...a)}})}
+// Scramjet 2: サービスワーカー → このページのコントローラー → libcurl（Wisp）の順に通信が流れる
+async function sjSW(){const reg=await navigator.serviceWorker.register(SJB+'sw.js',{scope:SJB,updateViaCache:'none'});await navigator.serviceWorker.ready;
+ if(reg.active)return reg.active;const w=reg.installing||reg.waiting;if(w)await new Promise(ok=>{if(w.state==='activated')return ok();w.addEventListener('statechange',function f(){if(w.state==='activated'){w.removeEventListener('statechange',f);ok()}})});return reg.active||navigator.serviceWorker.controller}
 function sjReady(){if(SJP)return SJP;SJP=(async()=>{if(!navigator.serviceWorker)throw Error('サービスワーカーが使えません。localhost か https で開いてください');
- if(!window.$scramjetLoadController)await loadJS(SJB+'scram/scramjet.all.js');if(!window.BareMux)await loadJS(SJB+'baremux/index.js');
- const {ScramjetController}=$scramjetLoadController();const sj=new ScramjetController({prefix:SJB+'scramjet/',files:{wasm:SJB+'scram/scramjet.wasm.wasm',all:SJB+'scram/scramjet.all.js',sync:SJB+'scram/scramjet.sync.js'}});await sj.init();
- await navigator.serviceWorker.register(SJB+'sw.js',{scope:SJB});await navigator.serviceWorker.ready;
- const conn=new BareMux.BareMuxConnection(SJB+'baremux/worker.js');
- if(SJON===1){const wu=(location.protocol==='https:'?'wss':'ws')+'://'+location.host+'/wisp/';if(await conn.getTransport()!==SJB+'libcurl/index.mjs')await conn.setTransport(SJB+'libcurl/index.mjs',[{websocket:wu}])}
- else{const {default:LC}=await import(SJB+'libcurl/index.mjs');const lc=new LC({websocket:BRURL});
-  for(let i=0;;i++){try{await lc.init();break}catch(e){if(i>100)throw Error('libcurl を読み込めませんでした');await new Promise(r=>setTimeout(r,100))}}
-  await conn.setRemoteTransport(lc,'mado-p2p')}
- SJC=sj;return sj})();SJP.catch(()=>{SJP=null});return SJP}
+ const sw=await sjSW();
+ for(const f of['scram/scramjet.js','sjc/controller.api.js','sju/scramjet-utils.js','libcurl/index.js'])await loadJS(SJB+f);
+ const wisp=SJON===1?(location.protocol==='https:'?'wss':'ws')+'://'+location.host+SJB+'wisp/':BRURL;
+ const tr=new LibcurlTransport.LibcurlClient({wisp,websocket:wisp});
+ for(let i=0;;i++){try{await tr.init();break}catch(e){if(i>100)throw Error('libcurl を読み込めませんでした');await new Promise(r=>setTimeout(r,100))}}
+ const {Controller,config}=$scramjetController;Object.assign(config,{prefix:SJB+'~/sj/',scramjetPath:SJB+'scram/scramjet.js',injectPath:SJB+'sjc/controller.inject.js',wasmPath:SJB+'scram/scramjet.wasm'});
+ const c=new Controller({serviceworker:sw,transport:tr});await c.wait();SJC=c;return c})();SJP.catch(()=>{SJP=null});return SJP}
+// 中継中の URL（…/~/sj/コントローラー/フレーム/エンコード済み URL）から本当の URL を取り出す
+function sjDecode(href){try{const u=new URL(href);if(u.origin!==location.origin||!SJC)return href;const f=SJC.frames.find(x=>u.pathname.startsWith(x.prefix));if(!f)return href;return SJC.config.codec.decode(u.href.slice(location.origin.length+f.prefix.length))}catch(e){return href}}
 
 function brCard(){const st={off:'オフ',connecting:'接続中…',ready:'待機中',error:'接続できません',dup:'このコードはほかで使用中です。新しいコードにしてください',offline:'PC が見つかりません（Mado OS を開いているか確認）'}[BR.state]||'';
  if(SJON===1){const S2=BR.srv||{};const st2={off:'オフ',connecting:'接続中…',ready:'待機中',error:'起動できません',dup:'このコードはほかで使用中です。新しいコードにしてください'}[S2.state]||'確認中…';
@@ -1168,11 +1173,10 @@ function pickDlg({mode='open',multiple=false,exts=[],name='',title}={}){return n
   const ni=$('[data-nm]',m);if(ni){ni.onkeydown=e=>{if(e.key==='Enter')finish()};setTimeout(()=>{ni.focus();const dot=ni.value.lastIndexOf('.');ni.setSelectionRange(0,dot>0?dot:ni.value.length)},20)}};
  draw()})}
 // プロキシ（Mado Server / P2P ブリッジ）経由で外のサイトからデータを取る
-let MDX_BC=null;
 async function mdxFetch(url,o){o=o&&typeof o==='object'?o:{};url=String(url||'');if(!/^https?:\/\//i.test(url))throw Error('http:// か https:// で始まる URL を指定してください');
  const init={method:String(o.method||'GET').toUpperCase(),headers:o.headers&&typeof o.headers==='object'?o.headers:{}};
  if(o.body!=null&&!/^(GET|HEAD)$/.test(init.method))init.body=o.body instanceof Uint8Array||o.body instanceof ArrayBuffer?o.body:typeof o.body==='object'?JSON.stringify(o.body):String(o.body);
- let r;if(SJON){await sjReady();const bc=MDX_BC||(MDX_BC=new BareMux.BareClient(SJB+'baremux/worker.js'));for(let i=0;;i++){try{r=await bc.fetch(url,init);break}catch(e){if(i<40&&/wasm|not loaded|not ready|transport/i.test(String(e&&e.message||e))){await new Promise(z=>setTimeout(z,250));continue}throw e}}}else{try{r=await fetch(url,init)}catch(e){throw Error('取得できませんでした。Mado Server か P2P ブリッジ経由で開くと、ほとんどのサイトから取れます')}}
+ let r;if(SJON){const c=await sjReady();const hd=Object.entries(init.headers).map(([k,v])=>[k,String(v)]);const x=await c.transport.request(new URL(url),init.method,init.body??null,hd,undefined);const st=x.status||200;r=new Response(/^(101|204|205|304)$/.test(String(st))?null:x.body,{status:st<200||st>599?200:st,statusText:x.statusText||'',headers:x.headers});r.finalURL=url}else{try{r=await fetch(url,init)}catch(e){throw Error('取得できませんでした。Mado Server か P2P ブリッジ経由で開くと、ほとんどのサイトから取れます')}}
  const h={};r.headers.forEach((v,k)=>{h[k]=v});const as=o.as||'text';let body;
  if(as==='bytes')body=new Uint8Array(await r.arrayBuffer());else{const t=await r.text();if(as==='json'){try{body=JSON.parse(t)}catch(e){throw Error('JSON として読めませんでした')}}else body=t}
  return{ok:r.ok,status:r.status,statusText:r.statusText||'',url:r.finalURL||r.url||url,headers:h,body}}
@@ -1931,23 +1935,24 @@ browser:{name:'Mado ブラウザ',ic:IC.browser,w:1000,h:640,init(b,w,arg){
    if(SJON)loadSJ(t,u);else{t.view.innerHTML=(t.noHint||direct(u)?'':`<div class="hint"><span style="font-size:16px">${IC.info}</span><span style="flex:1">表示されない場合は、そのサイトが埋め込み表示を禁止しています。Mado Server から Mado OS を開くと、プロキシ経由でほぼすべてのサイトを表示できます。</span><a href="${esc(u)}" target="_blank" rel="noopener">外部で開く</a><button class="cx hx" title="閉じる">${IC.x}</button></div>`)+'<iframe sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads" referrerpolicy="no-referrer" allow="fullscreen; autoplay; clipboard-write"></iframe>';
    const f=$('iframe',t.view);const done=()=>{if(!t.ld)return;t.ld=false;if(t===cur)bar(1);drawTabs()};f.onload=done;setTimeout(done,15000);f.src=src(u)}}
   if(t===cur)sync();drawTabs()}
+ // サイトからの通知の許可の求め（ブラウザの許可画面が出て全画面が解除される）は、出さずに断る
+ const noPerm=ifr=>{try{const cw=ifr.contentWindow;if(!cw||cw.__madoNP)return;cw.__madoNP=1;if(cw.Notification)cw.Notification.requestPermission=()=>Promise.resolve('denied');if(cw.PushManager&&cw.PushManager.prototype)cw.PushManager.prototype.subscribe=()=>Promise.reject(new DOMException('denied','NotAllowedError'))}catch(e){}};
  async function loadSJ(t,u){
   const fin=()=>{if(t.ld){t.ld=false;if(t===cur)bar(1)}};
   if(SJON===2&&!BR.remote){fin();t.fr=null;t.title='P2P ブリッジ';t.view.innerHTML=`<div class="ip" style="max-width:480px;padding-top:56px"><h2>PC に P2P でつなぐ</h2><p class="note">PC で Mado Server を起動して Mado OS を開き、設定 → システム に出ている「ブリッジコード」を入れてください。</p><form class="brform" style="display:grid;gap:10px;margin-top:16px"><input class="inp" name="code" placeholder="例: ABCDE-FGH23" autocomplete="off" style="text-transform:uppercase;letter-spacing:.08em"><button class="btn pri">接続</button></form></div>`;drawTabs();if(t===cur){sync();setTimeout(()=>$('.brform input',t.view)?.focus(),60)}return}
   let sj;try{sj=await sjReady()}catch(e){fin();t.fr=null;t.view.innerHTML=`<div class="ip" style="text-align:center;padding-top:60px"><h2>プロキシを起動できませんでした</h2><p class="note"></p></div>`;$('.note',t.view).textContent=e.message;return}
   if(t.h[t.i]!==u||!t.view.isConnected)return;
-  if(!t.fr||!t.fr.frame.isConnected){t.view.innerHTML='';const ifr=document.createElement('iframe');ifr.setAttribute('allow','fullscreen; autoplay; clipboard-write; encrypted-media; picture-in-picture');t.view.append(ifr);
-   const fr=sj.createFrame(ifr);t.fr=fr;
-   fr.addEventListener('urlchange',e=>sjNav(t,e.url));
-   ifr.addEventListener('load',()=>{if(t.fr!==fr)return;fin();let cu='';try{cu=ifr.contentWindow.location.href}catch(x){}if(cu)sjNav(t,cu);drawTabs()});
-   let fix=[];const iv=setInterval(()=>{if(!ifr.isConnected||t.fr!==fr)return clearInterval(iv);
+  if(!t.fr||!t.fr.element.isConnected){t.view.innerHTML='';const ifr=document.createElement('iframe');ifr.setAttribute('allow','fullscreen; autoplay; clipboard-write; encrypted-media; picture-in-picture');t.view.append(ifr);
+   const fr=sj.createFrame(ifr,{plugins:[new $scramjetUtils.UrlWatcherPlugin(url=>{if(t.fr===fr)sjNav(t,url)})]});t.fr=fr;
+   ifr.addEventListener('load',()=>{noPerm(ifr);if(t.fr!==fr)return;fin();let cu='';try{cu=ifr.contentWindow.location.href}catch(x){}if(cu)sjNav(t,cu);drawTabs()});
+   let fix=[];const iv=setInterval(()=>{if(!ifr.isConnected||t.fr!==fr)return clearInterval(iv);noPerm(ifr);
     let href='',blank=false;try{href=ifr.contentWindow.location.href;const db=ifr.contentDocument?.body;blank=href==='about:blank'||(!!db&&db.childElementCount===0&&!db.textContent.trim()&&document.visibilityState==='visible'&&!t.ld)}catch(x){href='escaped'}
-    let sjErr=false;try{const d=ifr.contentDocument;sjErr=!!d&&d.title==='Scramjet'&&/There was an error loading/.test(d.body?.innerText||'')}catch(x){}
+    let sjErr=false;try{const d=ifr.contentDocument;sjErr=!!d&&/^Internal Service Worker Error/.test((d.body?.innerText||'').trim())}catch(x){}
     if(sjErr&&!t.ld&&t.url){t.errN=(t.errN||0)+1;if(t.errN<=3){t.pend=true;fr.go(t.url)}}else if(!sjErr&&!t.ld)t.errN=0;
-    if(!t.ld&&t.url&&/^https?:/.test(t.url)&&(href==='escaped'||blank||(href&&!href.includes('/scramjet/')))){const now=Date.now();fix=fix.filter(x=>now-x<60000);if(fix.length<3){fix.push(now);t.pend=true;fr.go(t.url)}}
+    if(!t.ld&&t.url&&/^https?:/.test(t.url)&&(href==='escaped'||blank||(href&&!href.includes('/~/sj/')))){const now=Date.now();fix=fix.filter(x=>now-x<60000);if(fix.length<3){fix.push(now);t.pend=true;fr.go(t.url)}}
     let ti='';try{ti=ifr.contentDocument?.title||''}catch(x){}if(ti&&ti!==t.title){t.title=ti.slice(0,200);if(S.hist[0]?.u===t.url){S.hist[0].t=t.title;save()}drawTabs();if(t===cur)sync()}},800)}
   t.fr.go(u)}
- function sjNav(t,url){if(!url)return;try{if(url.startsWith(location.origin))url=SJC.decodeUrl(url)}catch(e){return}if(!/^https?:\/\//.test(url))return;
+ function sjNav(t,url){if(!url)return;if(url.startsWith(location.origin))url=sjDecode(url);url=String(url).replace(/[?&]\$io=[^&#]*/g,m=>m[0]==='?'?'?':'').replace(/\?(#|$)/,'$1').replace(/\?&/,'?');if(!/^https?:\/\//.test(url))return;
   if(url!==t.h[t.i]){if(t.pend)t.h[t.i]=url;else{t.h=t.h.slice(0,t.i+1);t.h.push(url);t.i++}}t.pend=false;
   if(t.url!==url){t.url=url;t.title=host(url);addHist(url,t.title)}if(t===cur)sync();drawTabs()}
  function page(t,u){const m=u.match(/^mado:\/\/([a-z]+)(.*)$/)||[];const pg=m[1],rest=m[2]||'',v=t.view;
