@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mado OS</title>
 <meta name="claude:search" content="ブラウザで動くWindows風のwebOS。デスクトップ、タスクバー、スタートメニュー、ドラッグやリサイズができるウィンドウを持ち、独自ブラウザー、ファイル管理、メモ帳、電卓、ペイント、ターミナルが動く。.bat・.vbs・.js・.ps1 のスクリプトや .reg・.lnk・.zip を実行でき、DOS プログラムも DOSBox で動かせる。Web OS、デスクトップ環境シミュレーター。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2230%22 fill=%22%232e2622%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2224.5%22 fill=%22%235b86f0%22/%3E%3Ccircle cx=%2240%22 cy=%2235%22 r=%227.5%22 fill=%22%23ffd36b%22/%3E%3Cpath d=%22M23.5 8v48M40.5 8v48M8 25.5h48%22 stroke=%22%23fff%22 stroke-width=%222.6%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2224.5%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.4%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -31,12 +32,12 @@ svg.i{width:1em;height:1em;display:block}
 #boot .bbtn{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:24px;padding:10px 26px;font-size:15px;display:flex;align-items:center;gap:10px;transition:background .2s,transform .15s;animation:fadeUp .4s both}
 #boot .bbtn:hover{background:rgba(255,255,255,.16)}#boot .bbtn:active{transform:scale(.96)}
 #boot{cursor:default}#boot.off{background:#000}#boot.off .lg{opacity:.35;animation:none}
-#boot .lg{width:84px;height:84px}
+#boot .lg{width:96px;height:96px;font-size:96px}#boot .lg svg{width:100%;height:100%}
 #boot .sp{width:30px;height:30px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:#9cc3ff;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(1turn)}}
 #wall{position:absolute;inset:0;background-size:cover;background-position:center}
 </style>
-<div id="boot"><div><svg class="lg" viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="14" fill="#2563eb"/><path d="M4 40 Q22 28 34 36 T60 30 V46 Q60 60 46 60 H18 Q4 60 4 46Z" fill="#0b2a6b" opacity=".7"/><circle cx="42" cy="22" r="8" fill="#ffd36b"/><path d="M32 4v56M4 32h56" stroke="#fff" stroke-width="3" opacity=".9"/></svg><div class="sp"></div><p class="bmsg"></p><button class="bbtn" hidden></button></div></div>
+<div id="boot"><div><span class="lg" style="display:block"></span><div class="sp"></div><p class="bmsg"></p><button class="bbtn" hidden></button></div></div>
 <div id="wall"></div>
 
 <style>
@@ -44,7 +45,8 @@ svg.i{width:1em;height:1em;display:block}
 .di{display:grid;justify-items:center;align-content:start;gap:4px;padding:6px 2px;border-radius:6px;border:1px solid transparent;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);font-size:12px;text-align:center;cursor:default}
 .di .ic{font-size:40px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
 .di span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-all}
-.di:hover{background:rgba(255,255,255,.14)}.di.sel{background:rgba(120,170,255,.3);border-color:rgba(160,200,255,.6)}
+.di:hover{background:rgba(255,255,255,.14)}
+.marq{position:fixed;z-index:9700;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 20%,transparent);pointer-events:none;border-radius:2px}.di.sel{background:rgba(120,170,255,.3);border-color:rgba(160,200,255,.6)}
 #snap{position:absolute;z-index:9000;background:rgba(120,170,255,.22);border:2px solid rgba(160,200,255,.7);border-radius:10px;pointer-events:none;display:none;transition:all .12s}
 </style>
 <div id="desk"></div>
@@ -61,7 +63,7 @@ svg.i{width:1em;height:1em;display:block}
 @keyframes pop{from{opacity:0;transform:scale(.95) translateY(-4px)}}
 @keyframes fadein{from{opacity:0}}
 .win.max{border-radius:0;border:0}
-.win.blur{box-shadow:0 8px 24px rgba(0,0,0,.22)}.win.blur .tb{opacity:.72}
+.win.idle{box-shadow:0 8px 24px rgba(0,0,0,.22)}.win.idle .tb{opacity:.72}
 .tb{height:36px;display:flex;align-items:center;flex:none;padding-left:12px;gap:8px;touch-action:none}
 .tb .ic{font-size:16px}.tb .tt{flex:1;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tb button{width:46px;height:36px;border:0;background:none;display:grid;place-items:center;font-size:14px}
@@ -93,13 +95,19 @@ svg.i{width:1em;height:1em;display:block}
 .tbi.run::after{width:6px}.tbi.act::after{width:16px;background:var(--acc)}
 #tray{display:flex;align-items:center;gap:2px;font-size:12px}
 #tray>*{border:0;background:none;padding:4px 8px;border-radius:6px;display:flex;align-items:center;gap:8px;min-height:40px}
-#tray>*:hover{background:var(--hov)}
+#tray>*:hover,#tray>.on{background:var(--hov)}
 #clock{flex-direction:column;align-items:flex-end!important;justify-content:center;gap:0!important;line-height:1.3}
 @media(max-width:560px){#tray .hide-s{display:none}}
 </style>
-<div id="bar"><div id="tasks"></div><div id="tray"><button class="hide-s" id="trayNet" title="ネットワーク"></button><button id="clock" title="日付と時刻"><b id="ct"></b><span id="cd"></span></button></div></div>
+<div id="bar"><div id="tasks"></div><div id="tray"><button class="hide-s" id="traySnd" title="サウンド"></button><button class="hide-s" id="trayNet" title="ネットワーク"></button><button id="clock" title="日付と時刻"><b id="ct"></b><span id="cd"></span></button></div></div>
 
 <style>
+#fly{position:absolute;right:8px;bottom:58px;z-index:9600;width:min(340px,calc(100vw - 16px));background:var(--bar);backdrop-filter:blur(40px) saturate(1.5);-webkit-backdrop-filter:blur(40px) saturate(1.5);border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:16px;opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .18s,transform .25s cubic-bezier(.2,.85,.25,1)}
+#fly.open{opacity:1;transform:none;pointer-events:auto}
+#fly h3{margin:0 0 2px;font-size:28px;font-weight:600}#fly .sub{color:var(--mute);font-size:13px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:8px;text-align:center;font-size:13px}.cal b{font-weight:500;color:var(--mute);padding:4px 0}.cal span{width:32px;height:32px;line-height:32px;margin:auto;border-radius:50%}.cal .o{color:var(--mute);opacity:.5}.cal .t{background:var(--acc);color:#fff;font-weight:700}.cal .su{color:#d9534f}.cal .sa2{color:#3b78ff}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.calh button{width:34px;height:34px;border:0;background:none;border-radius:50%;font-size:16px}.calh button:hover{background:var(--hov)}
+.nrow{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}.nrow:last-of-type{border:0}.nrow .ic{font-size:22px;flex:none;width:26px}.nrow div{flex:1;min-width:0}.nrow p{margin:0;color:var(--mute);font-size:12px;word-break:break-all}
 #start.open .sa{animation:fadeUp .3s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*14ms)}
 #start{position:absolute;bottom:58px;left:50%;width:min(620px,calc(100vw - 16px));height:min(640px,calc(100vh - 80px));transform:translate(-50%,70px) scale(.96);opacity:0;pointer-events:none;z-index:9600;background:var(--bar);backdrop-filter:blur(40px) saturate(1.5);-webkit-backdrop-filter:blur(40px) saturate(1.5);border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;transition:transform .28s cubic-bezier(.2,.85,.25,1),opacity .2s}
 #start.open{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto}
@@ -134,7 +142,8 @@ svg.i{width:1em;height:1em;display:block}
 </style>
 <div id="modal"></div>
 <div id="toasts"></div>
-<button id="sbtn" class="tbi" style="position:absolute;z-index:9550;bottom:4px;left:50%" title="スタート"></button>
+<div id="fly"></div>
+<button id="sbtn" class="tbi" title="スタート"></button>
 
 <style>
 /* app styles */
@@ -183,7 +192,7 @@ textarea.np{flex:1;border:0;resize:none;padding:12px 14px;background:light-dark(
 .br{flex:1;display:flex;flex-direction:column;min-height:0;--w2:light-dark(#fff,#2a2b33)}
 .tabs{display:flex;align-items:flex-end;gap:2px;padding:4px 8px 0;flex:none}
 .tl{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:0 1 auto}
-.tab{display:flex;align-items:center;gap:8px;flex:0 1 auto;width:210px;min-width:72px;max-width:210px;height:34px;padding:0 4px 0 10px;border-radius:9px 9px 0 0;font-size:12.5px;cursor:default;animation:tabin .18s ease-out;transition:background .15s,opacity .15s,max-width .16s,min-width .16s,padding .16s;overflow:hidden}
+.tab{display:flex;align-items:center;gap:8px;flex:0 1 auto;width:210px;min-width:72px;max-width:210px;height:34px;padding:0 4px 0 10px;border-radius:9px 9px 0 0;font-size:12.5px;cursor:default;transition:background .15s,opacity .15s,max-width .16s,min-width .16s,padding .16s;overflow:hidden}
 @keyframes tabin{from{opacity:0;transform:translateY(6px)}}
 .tab.out{max-width:0;min-width:0;padding:0;opacity:0}
 .tab:hover{background:var(--hov)}.tab.on{background:var(--w2);box-shadow:0 -1px 3px rgba(0,0,0,.06)}
@@ -252,7 +261,6 @@ const IC={
  tm:sv('<rect x="3" y="5" width="26" height="22" rx="3" fill="#2e7d5b"/><path d="M6 19h5l3-7 4 11 3-6h5" stroke="#c6f5d9" stroke-width="2" fill="none" stroke-linejoin="round"/>'),
  photos:sv('<rect x="3" y="6" width="26" height="20" rx="3" fill="#2f80ed"/><path d="M5 24l7-8 5 5 3-3 7 6z" fill="#b8e1ff"/><circle cx="22" cy="12" r="2.5" fill="#ffd36b"/>'),
  wine:sv('<rect x="3" y="4" width="26" height="24" rx="4" fill="#7b2c43"/><path d="M11 9h10l-1 6a4 4 0 0 1-8 0z" fill="#f6d6de"/><path d="M16 19v4M12.5 24h7" stroke="#f6d6de" stroke-width="1.8"/><path d="M11.4 12.5h9.2" stroke="#7b2c43" stroke-width="1"/>'),
- start:sv('<rect x="4" y="4" width="56" height="56" rx="14" fill="#2563eb"/><path d="M4 40 Q22 28 34 36 T60 30 V46 Q60 60 46 60 H18 Q4 60 4 46Z" fill="#0b2a6b" opacity=".7"/><circle cx="42" cy="22" r="8" fill="#ffd36b"/><path d="M32 4v56M4 32h56" stroke="#fff" stroke-width="3" opacity=".9"/>','0 0 64 64'),
  user:sv('<circle cx="16" cy="16" r="14" fill="#9aa5b8"/><circle cx="16" cy="13" r="5" fill="#eef1f6"/><path d="M7 25a10 8 0 0 1 18 0" fill="#eef1f6"/>'),
  power:sv('<path d="M16 5v10M10 8.5a10 10 0 1 0 12 0" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/>'),
  net:sv('<path d="M4 13a17 17 0 0 1 24 0M8 17a11 11 0 0 1 16 0M12 21a5 5 0 0 1 8 0" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="16" cy="25" r="1.8" fill="currentColor"/>'),
@@ -265,8 +273,15 @@ const IC={
  shortcut:sv('<path d="M7 3h13l6 6v20H7z" fill="#fff" stroke="#9aa1ad"/><rect x="9" y="19" width="9" height="9" rx="1.5" fill="#fff" stroke="#4a6fb5"/><path d="M11.5 26l4-4M12.5 22h3v3" stroke="#4a6fb5" stroke-width="1.5" fill="none"/>'),
  browser:sv('<circle cx="16" cy="16" r="13" fill="#0e9f8f"/><path d="M3.5 13h25M3.5 19h25" stroke="#bff3ea" stroke-width="1.4"/><ellipse cx="16" cy="16" rx="6" ry="13" stroke="#bff3ea" stroke-width="1.4" fill="none"/><path d="M16 3a13 13 0 0 1 12.6 9.8L16 16z" fill="#ffb648"/>'),
 };
+// ロゴ: 丸窓（まるまど）。空の色はアクセントカラーに合わせる
+let logoN=0;
+function madoLogo(){const id='ml'+(++logoN);return `<svg class="i" viewBox="0 0 64 64"><defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acc,#2563eb)"/><stop offset=".62" style="stop-color:#8fb3ff"/><stop offset="1" style="stop-color:#ffb27a"/></linearGradient><clipPath id="${id}c"><circle cx="32" cy="32" r="24.5"/></clipPath></defs>
+<circle cx="32" cy="32" r="30" fill="#2e2622"/><circle cx="32" cy="32" r="24.5" fill="url(#${id}g)"/>
+<g clip-path="url(#${id}c)"><circle cx="40" cy="35" r="7.5" fill="#ffd36b"/><path d="M3 45Q19 35 31 42T62 39V62H3Z" fill="#1b2650" opacity=".88"/><path d="M23.5 6v52M40.5 6v52M6 25.5h52" stroke="#fff" stroke-opacity=".9" stroke-width="2.4"/></g>
+<circle cx="32" cy="32" r="24.5" fill="none" stroke="#fff" stroke-opacity=".95" stroke-width="2.2"/></svg>`}
+Object.defineProperty(IC,'start',{get:madoLogo});
 const lc=(d,w=2)=>sv(`<path d="${d}" stroke="currentColor" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`);
-Object.assign(IC,{back:lc('M26 16H7M14 9l-7 7 7 7'),fwd:lc('M6 16h19M18 9l7 7-7 7'),reload:lc('M25 16a9 9 0 1 1-2.6-6.4M25 6v5h-5'),home:lc('M6 15l10-9 10 9M9 13v12h14V13'),
+Object.assign(IC,{media:sv('<path d="M7 3h13l6 6v20H7z" fill="#fff" stroke="#9aa1ad"/><circle cx="14" cy="22" r="3" fill="#e8590c"/><path d="M17 22V12l5 2" stroke="#e8590c" stroke-width="2" fill="none"/>'),upload:sv('<path d="M6 20v5a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5" stroke="#4a6fb5" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M16 21V6M10 12l6-6 6 6" stroke="#2f9e5a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),back:lc('M26 16H7M14 9l-7 7 7 7'),fwd:lc('M6 16h19M18 9l7 7-7 7'),reload:lc('M25 16a9 9 0 1 1-2.6-6.4M25 6v5h-5'),home:lc('M6 15l10-9 10 9M9 13v12h14V13'),
  star:lc('M16 5l3.3 6.8 7.4 1-5.4 5.2 1.3 7.4L16 21.9 9.4 25.4l1.3-7.4L5.3 12.8l7.4-1z',1.8),starOn:sv('<path d="M16 5l3.3 6.8 7.4 1-5.4 5.2 1.3 7.4L16 21.9 9.4 25.4l1.3-7.4L5.3 12.8l7.4-1z" fill="currentColor"/>'),
  dots:sv('<circle cx="16" cy="8" r="2" fill="currentColor"/><circle cx="16" cy="16" r="2" fill="currentColor"/><circle cx="16" cy="24" r="2" fill="currentColor"/>'),
  lock:lc('M10 14v-3a6 6 0 0 1 12 0v3M8 14h16v12H8z'),warn:lc('M16 5l12 21H4zM16 13v6M16 22.5v.5'),search:lc('M14 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM20 20l7 7'),
@@ -297,7 +312,7 @@ function rm(p){const d=get(parent(p));if(!d)return;delete d.c[base(p)];for(const
 function ren(p,nn){const d=get(parent(p));if(!nn||nn.includes('/')||d.c[nn])return false;d.c[nn]=d.c[base(p)];delete d.c[base(p)];const np=join(parent(p),nn);if(MEM.has(norm(p))){MEM.set(np,MEM.get(norm(p)));MEM.delete(norm(p))}saveFS();emit();return true}
 function writeText(p,txt){const n=get(p);if(n&&n.t==='f'){n.d=txt;n.m=Date.now();saveFS();emit();return p}return mk(parent(p),base(p),{t:'f',d:txt,m:Date.now()})}
 const ext=n=>(n.match(/\.([^.]+)$/)||[])[1]?.toLowerCase()||'';
-function iconFor(name,node){if(node.t==='d')return IC.folder;const e=ext(name);const k=typeof kindOf==='function'?kindOf(name):null;if(k==='batch'||k==='wsh'||k==='vbs'||k==='ps')return IC.script;if(k==='reg')return IC.settings;if(k==='lnk')return IC.shortcut;if(k==='url'||k==='html')return IC.browser;if(k==='hta')return IC.wine;if(k==='zip')return IC.zip;if(['html','htm'].includes(e))return IC.browser;if(['txt','md','log','ini','json','js','css','bat','csv'].includes(e))return IC.txt;if(['png','jpg','jpeg','gif','webp','bmp'].includes(e))return IC.img;if(['exe','dll','com','msi'].includes(e))return IC.exe;return IC.file}
+function iconFor(name,node){if(node.t==='d')return IC.folder;const e=ext(name);const k=typeof kindOf==='function'?kindOf(name):null;if(k==='batch'||k==='wsh'||k==='vbs'||k==='ps')return IC.script;if(k==='reg')return IC.settings;if(k==='lnk')return IC.shortcut;if(k==='url'||k==='html')return IC.browser;if(k==='hta')return IC.wine;if(k==='zip')return IC.zip;if(['html','htm'].includes(e))return IC.browser;if(['txt','md','log','ini','json','js','css','bat','csv'].includes(e))return IC.txt;if(['png','jpg','jpeg','gif','webp','bmp'].includes(e))return IC.img;if(typeof mediaKind==='function'&&mediaKind(name))return IC.media;if(['exe','dll','com','msi'].includes(e))return IC.exe;return IC.file}
 const listeners=new Set();const emit=()=>listeners.forEach(f=>{try{f()}catch(e){}});
 const sizeOf=n=>n.t==='d'?Object.values(n.c).reduce((a,c)=>a+sizeOf(c),0):(n.sz||(n.d||'').length);
 const fmtB=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(1)+' MB';
@@ -312,7 +327,8 @@ const WALLS=[
 ];
 const HILLS=`url('data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="none"><path d="M0 620 Q300 520 560 600 T1100 560 T1600 600 V900 H0Z" fill="#14204a" opacity=".55"/><path d="M0 720 Q420 610 820 700 T1600 680 V900 H0Z" fill="#0c1430" opacity=".75"/></svg>')}')`;
 const ACCS=['#2563eb','#0f9d8a','#7c3aed','#db2777','#ea580c','#16a34a','#64748b'];
-let CFG=Object.assign({theme:'auto',acc:ACCS[0],wall:0,motion:'on'},LS.get('mado.cfg',{}));
+let CFG=Object.assign({theme:'auto',acc:ACCS[0],wall:0,motion:'on',vol:70,mute:false,sysSnd:true},LS.get('mado.cfg',{}));
+const appName=k=>(CFG.names&&CFG.names[k])||APPS[k]?.name||k;
 function applyCfg(){os.classList.toggle('nomo',CFG.motion==='off'||(CFG.motion==='auto'&&matchMedia('(prefers-reduced-motion: reduce)').matches));os.style.colorScheme=CFG.theme==='auto'?'':CFG.theme;os.style.setProperty('--acc',CFG.acc);$('#wall').style.backgroundImage=(CFG.wall===0||CFG.wall===3?HILLS+',':'')+WALLS[CFG.wall];LS.set('mado.cfg',CFG)}
 
 /* ---------- UI helpers ---------- */
@@ -323,7 +339,14 @@ let menuEl=null;
 function menu(x,y,items){closeMenu();const m=document.createElement('div');m.className='menu';m.innerHTML=items.map((it,i)=>it==='-'?'<hr>':`<button data-i="${i}"><span class="ic">${it.ic||''}</span>${esc(it.t)}</button>`).join('');os.append(m);const r=m.getBoundingClientRect();m.style.left=Math.min(x,innerWidth-r.width-4)+'px';m.style.top=Math.min(y,innerHeight-r.height-52)+'px';m.onclick=e=>{const b=e.target.closest('button');if(!b)return;closeMenu();items[b.dataset.i].f()};menuEl=m}
 function closeMenu(){menuEl?.remove();menuEl=null}
 addEventListener('pointerdown',e=>{if(menuEl&&!menuEl.contains(e.target))closeMenu();if(!e.target.closest('#start,#sbtn'))toggleStart(false)});
-function pickFiles(accept,multi=true){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.multiple=multi;if(accept)i.accept=accept;i.onchange=()=>res([...i.files]);i.click()})}
+// ファイル選択の画面で全画面が解除されたら、次のクリックで元に戻す
+let fullRestore=false;
+function armFullRestore(){if(fullRestore)return;fullRestore=true;toast('画面のどこかをクリックすると全画面に戻ります');
+ const f=()=>{if(!fullRestore)return;fullRestore=false;removeEventListener('pointerdown',f,true);removeEventListener('keydown',f,true);if(!document.fullscreenElement)goFull()};addEventListener('pointerdown',f,true);addEventListener('keydown',f,true)}
+function pickFiles(accept,multi=true){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.multiple=multi;if(accept)i.accept=accept;const wasFull=!!document.fullscreenElement;let done=false;
+ const fin=v=>{if(done)return;done=true;removeEventListener('focus',onf);res(v);setTimeout(()=>{if(wasFull&&!document.fullscreenElement&&bootEl.style.display==='none')armFullRestore()},300)};
+ const onf=()=>setTimeout(()=>fin(i.files&&i.files.length?[...i.files]:[]),600);
+ i.onchange=()=>fin([...i.files]);i.addEventListener('cancel',()=>fin([]));setTimeout(()=>addEventListener('focus',onf),300);i.click()})}
 async function importFile(dir,f){const e=ext(f.name);if((f.type.startsWith('text')||['txt','md','json','js','jse','html','htm','css','ini','inf','log','bat','cmd','vbs','ps1','reg','url','csv','wsf'].includes(e))&&f.size<3e6){return mk(dir,f.name,{t:'f',d:decodeSmart(new Uint8Array(await f.arrayBuffer())),m:Date.now()})}
  const buf=await f.arrayBuffer();let node={t:'f',sz:f.size,m:Date.now(),bin:1};if(f.size<1.5e6&&f.type.startsWith('image')){node.d=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});node.bin=0}const p=mk(dir,f.name,node);MEM.set(p,buf);return p}
 
@@ -339,7 +362,7 @@ function openApp(key,args){const A=APPS[key];if(!A)return;toggleStart(false);
  const w={id,app:key,el,body:$('.wb',el),x:Math.max(8,(ar.w-w0)/2-120+n*28),y:Math.max(8,(ar.h-h0)/2-60+n*28),w:w0,h:h0,max:false,min:false};
  w.setTitle=t=>{w.title=t;$('.tt',el).textContent=t;renderBar()};
  w.close=()=>closeWin(w);
- place(w);$('#wins').append(el);WM.wins.set(id,w);w.setTitle(A.name);
+ place(w);$('#wins').append(el);WM.wins.set(id,w);w.setTitle(appName(key));
  el.addEventListener('animationend',e=>{if(e.target===el&&!el.classList.contains('closing'))el.style.animation='none'},{once:true});
  if(innerWidth<640)maximize(w,true);
  el.addEventListener('pointerdown',()=>focus(w),true);
@@ -349,7 +372,7 @@ function openApp(key,args){const A=APPS[key];if(!A)return;toggleStart(false);
  try{const r=A.init(w.body,w,args)||{};Object.assign(w,r)}catch(e){w.body.textContent='起動エラー: '+e.message}
  focus(w);return w}
 function place(w){const s=w.el.style;if(w.max){const a=area();Object.assign(s,{left:0,top:0,width:a.w+'px',height:a.h+'px'})}else Object.assign(s,{left:w.x+'px',top:w.y+'px',width:w.w+'px',height:w.h+'px'});w.el.classList.toggle('max',w.max);$('.mx',w.el).innerHTML=w.max?IC.rest:IC.max;w.onResize?.()}
-function focus(w){if(!w)return;if(WM.active!==w){w.el.style.zIndex=++WM.z;WM.active=w}for(const o of WM.wins.values())o.el.classList.toggle('blur',o!==w);renderBar()}
+function focus(w){if(!w)return;if(WM.active!==w){w.el.style.zIndex=++WM.z;WM.active=w}for(const o of WM.wins.values())o.el.classList.toggle('idle',o!==w);renderBar()}
 function iconRect(app){const b=$(`.tbi[data-k="${app}"]`);return b?b.getBoundingClientRect():{left:innerWidth/2-20,top:innerHeight-44,width:40,height:40}}
 function minXf(w){const r=w.el.getBoundingClientRect(),t=iconRect(w.app);return `translate(${t.left+t.width/2-(r.left+r.width/2)}px,${t.top+t.height/2-(r.top+r.height/2)}px) scale(.12)`}
 function animOnce(w,ms=300){w.el.classList.add('anim');clearTimeout(w._at);w._at=setTimeout(()=>w.el.classList.remove('anim'),ms)}
@@ -380,71 +403,130 @@ function resizer(w,h){h.addEventListener('pointerdown',e=>{e.stopPropagation();h
 addEventListener('resize',()=>{for(const w of WM.wins.values())if(w.max)place(w)});
 
 /* ---------- taskbar / start ---------- */
-const PINNED=['explorer','browser','wine','notepad','term','settings'];
+const PINNED=['explorer','browser','notepad','term','settings'];
 function renderBar(){const run={};for(const w of WM.wins.values())(run[w.app]=run[w.app]||[]).push(w);
  const keys=[...PINNED,...Object.keys(run).filter(k=>!PINNED.includes(k))];
- const T=$('#tasks');if(!T.firstElementChild||T.firstElementChild.tagName!=='DIV'){T.innerHTML='<div style="width:48px;flex:none"></div>'}const first=!T.querySelector('.tbi'),seen=new Set();
+ const T=$('#tasks');if(T.firstElementChild!==sbtn)T.prepend(sbtn);const first=!T.querySelector('.tbi[data-k]'),seen=new Set();
  for(const k of keys){const r=run[k],act=r&&WM.active&&WM.active.app===k&&!WM.active.min;let el=T.querySelector(`.tbi[data-k="${k}"]`);
   if(!el){el=document.createElement('button');el.dataset.k=k;el.innerHTML=APPS[k].ic;if(!first){el.classList.add('new');el.addEventListener('animationend',()=>el.classList.remove('new'),{once:true})}}
-  el.classList.add('tbi');el.classList.toggle('run',!!r);el.classList.toggle('act',!!act);el.classList.toggle('on',!!act);el.title=r&&r.length===1?r[0].title:APPS[k].name;T.append(el);seen.add(k)}
- T.querySelectorAll('.tbi').forEach(el=>{if(!seen.has(el.dataset.k))el.remove()});requestAnimationFrame(placeSbtn)}
+  el.classList.add('tbi');el.classList.toggle('run',!!r);el.classList.toggle('act',!!act);el.classList.toggle('on',!!act);el.title=r&&r.length===1?r[0].title:appName(k);T.append(el);seen.add(k)}
+ T.querySelectorAll('.tbi[data-k]').forEach(el=>{if(!seen.has(el.dataset.k))el.remove()})}
 $('#tasks').onclick=e=>{const b=e.target.closest('.tbi');if(!b)return;const k=b.dataset.k;const r=[...WM.wins.values()].filter(w=>w.app===k);
  if(!r.length)return openApp(k);if(r.length===1){const w=r[0];if(w.min)restore(w);else if(WM.active===w)minimize(w);else focus(w);return}
  const i=r.indexOf(WM.active);const w=r[(i+1)%r.length];w.min?restore(w):focus(w)};
 $('#tasks').oncontextmenu=e=>{e.preventDefault();const b=e.target.closest('.tbi');if(!b)return;const k=b.dataset.k;const r=[...WM.wins.values()].filter(w=>w.app===k);
- menu(e.clientX,e.clientY-120,[{t:'新しいウィンドウ',ic:APPS[k].ic,f:()=>openApp(k)},...(r.length?[{t:r.length>1?'すべてのウィンドウを閉じる':'ウィンドウを閉じる',ic:IC.x,f:()=>r.forEach(closeWin)}]:[])])};
+ menu(e.clientX,e.clientY-150,[{t:'新しいウィンドウ',ic:APPS[k].ic,f:()=>openApp(k)},{t:'名前の変更',ic:IC.txt,f:()=>renameApp(k)},...(r.length?[{t:r.length>1?'すべてのウィンドウを閉じる':'ウィンドウを閉じる',ic:IC.x,f:()=>r.forEach(closeWin)}]:[])])};
 const sbtn=$('#sbtn');sbtn.innerHTML=IC.start;
-function placeSbtn(){const t=$('#tasks').firstElementChild;if(t){const r=t.getBoundingClientRect();sbtn.style.left=r.left+2+'px';sbtn.style.transform='none'}}
-new ResizeObserver(placeSbtn).observe($('#tasks'));
 function toggleStart(on){const s=$('#start');on=on??!s.classList.contains('open');s.classList.toggle('open',on);sbtn.classList.toggle('on',on);if(on){$('#sq').value='';renderStart();setTimeout(()=>$('#sq').focus(),50)}}
 sbtn.onclick=()=>toggleStart();
-function renderStart(){const q=$('#sq').value.trim().toLowerCase();let html=Object.entries(APPS).filter(([k,a])=>!a.hidden&&(!q||a.name.toLowerCase().includes(q)||k.includes(q))).map(([k,a],i)=>`<button class="sa" style="--i:${i}" data-k="${k}"><span class="ic">${a.ic}</span>${esc(a.name)}</button>`).join('');
+function renderStart(){const q=$('#sq').value.trim().toLowerCase();let html=Object.entries(APPS).filter(([k,a])=>!a.hidden&&(!q||appName(k).toLowerCase().includes(q)||a.name.toLowerCase().includes(q)||k.includes(q))).map(([k,a],i)=>`<button class="sa" style="--i:${i}" data-k="${k}"><span class="ic">${a.ic}</span>${esc(appName(k))}</button>`).join('');
  if(q){const hits=[];(function walk(n,p){for(const[nm,c]of Object.entries(n.c)){const cp=p+'/'+nm;if(nm.toLowerCase().includes(q))hits.push([cp,nm,c]);if(c.t==='d'&&hits.length<30)walk(c,cp)}})(FS,'');html+=hits.slice(0,12).map(([p,nm,c])=>`<button class="sa" data-p="${esc(p)}"><span class="ic">${iconFor(nm,c)}</span>${esc(nm)}</button>`).join('')}
  $('#sapps').innerHTML=html||'<p class="note" style="grid-column:1/-1;padding:20px">見つかりませんでした</p>'}
 $('#sq').oninput=renderStart;$('#sq').onkeydown=e=>{if(e.key==='Enter'){$('#sapps .sa')?.click()}if(e.key==='Escape')toggleStart(false)};
+$('#sapps').oncontextmenu=e=>{const b=e.target.closest('.sa[data-k]');if(!b)return;e.preventDefault();menu(e.clientX,e.clientY,appMenu(b.dataset.k))};
 $('#sapps').onclick=e=>{const b=e.target.closest('.sa');if(!b)return;toggleStart(false);b.dataset.k?openApp(b.dataset.k):openPath(b.dataset.p)};
 $('#suico').innerHTML=IC.user;$('#spow').innerHTML='<span style="font-size:18px">'+IC.power+'</span>';
 $('#spow').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();menu(r.left-120,r.top-150,[{t:'シャットダウン',ic:IC.power,f:shutdown},{t:'再起動',ic:IC.reload,f:reboot},'-',{t:'すべてのウィンドウを閉じる',ic:IC.x,f:()=>[...WM.wins.values()].forEach(closeWin)}])};
 $('#suser').onclick=()=>openApp('settings','about');
-const bootEl=$('#boot');let bootAct=null;
+const bootEl=$('#boot');let bootAct=null;$('.lg',bootEl).innerHTML=madoLogo();
 function bootUI(msg,btn,spin){$('.sp',bootEl).style.display=spin?'':'none';$('.bmsg',bootEl).textContent=msg||'';const b=$('.bbtn',bootEl);b.hidden=!btn;if(btn){b.innerHTML=`<span style="font-size:18px">${IC.power}</span>`;b.append(btn);setTimeout(()=>b.focus(),50)}}
 function showBoot(){bootEl.style.display='grid';bootEl.offsetWidth;bootEl.style.opacity=1}
 function hideBoot(){bootEl.style.opacity=0;setTimeout(()=>{bootEl.style.display='none';bootEl.classList.remove('off')},500)}
 function goFull(){const d=document.documentElement;try{if(document.fullscreenEnabled&&!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{})}catch(e){}}
 function exitFull(){try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
-function startDesktop(){hideBoot();deskFirst=true;renderDesk();setTimeout(()=>deskFirst=false,2500);setTimeout(()=>openApp('explorer','/Desktop'),250)}
+function startDesktop(){hideBoot();sysSound('start');deskFirst=true;renderDesk();setTimeout(()=>deskFirst=false,2500)}
 $('.bbtn',bootEl).addEventListener('click',e=>{e.stopPropagation();const f=bootAct;if(!f)return;bootAct=null;f()});
 addEventListener('keydown',e=>{if(bootAct&&bootEl.style.display!=='none'&&document.activeElement===$('.bbtn',bootEl)&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const f=bootAct;bootAct=null;f()}});
 function reboot(){toggleStart(false);[...WM.wins.values()].forEach(closeWin);showBoot();bootUI('再起動しています…',null,true);setTimeout(startDesktop,1400)}
-function shutdown(){toggleStart(false);closeMenu();[...WM.wins.values()].forEach(closeWin);showBoot();bootUI('シャットダウンしています…',null,true);
+function shutdown(){sysSound('stop');toggleStart(false);closeMenu();[...WM.wins.values()].forEach(closeWin);showBoot();bootUI('シャットダウンしています…',null,true);
  setTimeout(()=>{exitFull();bootEl.classList.add('off');bootUI('',`電源を入れる`,false);bootAct=()=>{bootEl.classList.remove('off');goFull();bootUI('起動しています…',null,true);setTimeout(startDesktop,1100)}},1400)}
-$('#trayNet').innerHTML='<span style="font-size:16px">'+IC.net+'</span>';$('#trayNet').onclick=()=>toast((navigator.onLine?'インターネットに接続されています':'オフラインです')+(NET.ready?` ・ PC名: ${NET.user}`:' ・ メッセージ: 未接続'));
+$('#trayNet').innerHTML='<span style="font-size:16px">'+IC.net+'</span>';// 右下のパネル（時計・ネットワーク）
+let flyKind=null,calM=null;
+function closeFly(){$('#fly').classList.remove('open');flyKind=null;$('#clock').classList.remove('on');$('#traySnd').classList.remove('on');$('#trayNet').classList.remove('on')}
+function openFly(kind){const f=$('#fly');if(flyKind===kind)return closeFly();toggleStart(false);flyKind=kind;$('#clock').classList.toggle('on',kind==='cal');$('#trayNet').classList.toggle('on',kind==='net');$('#traySnd').classList.toggle('on',kind==='snd');drawFly();f.offsetWidth;f.classList.add('open')}
+function drawFly(){const f=$('#fly');if(!flyKind)return;
+ if(flyKind==='snd'){const v=CFG.mute?0:CFG.vol;
+  f.innerHTML=`<h3 style="font-size:20px">サウンド</h3><div class="sub" style="margin-bottom:14px">${CFG.mute?'ミュート中':'音量 '+CFG.vol}</div>
+  <div style="display:flex;align-items:center;gap:10px"><button class="btn" data-mute title="${CFG.mute?'ミュート解除':'ミュート'}" style="font-size:20px;padding:6px">${volIcon()}</button><input type="range" min="0" max="100" value="${CFG.vol}" data-vol style="flex:1;accent-color:var(--acc)" aria-label="音量"><b style="width:2.2em;text-align:right" data-vv>${v}</b></div>
+  <label class="nrow" style="cursor:pointer;margin-top:10px"><span class="ic">${IC.info}</span><div><b>システム音</b><p>起動・シャットダウン・メッセージ受信のときに鳴らす</p></div><input type="checkbox" data-sys ${CFG.sysSnd?'checked':''} style="width:20px;height:20px;accent-color:var(--acc)"></label>
+  <button class="btn out" style="width:100%;margin-top:6px;justify-content:center" data-test>テスト音を鳴らす</button>`;
+  const r=$('[data-vol]',f);r.oninput=()=>{CFG.vol=+r.value;CFG.mute=false;$('[data-vv]',f).textContent=CFG.vol;$('.sub',f).textContent='音量 '+CFG.vol;$('[data-mute]',f).innerHTML=volIcon();saveVol()};r.onchange=()=>sysSound('ding');
+  $('[data-mute]',f).onclick=()=>{CFG.mute=!CFG.mute;saveVol();drawFly()};$('[data-sys]',f).onchange=e=>{CFG.sysSnd=e.target.checked;saveVol()};$('[data-test]',f).onclick=()=>sysSound('ding',true);return}
+ if(flyKind==='cal'){const now=new Date();calM=calM||new Date(now.getFullYear(),now.getMonth(),1);const y=calM.getFullYear(),m=calM.getMonth(),start=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),prev=new Date(y,m,0).getDate();
+  let cells='';for(let i=0;i<42;i++){const d=i-start+1;let cls='',n=d;if(d<1){n=prev+d;cls='o'}else if(d>days){n=d-days;cls='o'}else{if(y===now.getFullYear()&&m===now.getMonth()&&d===now.getDate())cls='t';else if(i%7===0)cls='su';else if(i%7===6)cls='sa2'}cells+=`<span class="${cls}">${n}</span>`}
+  f.innerHTML=`<h3>${now.toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</h3><div class="sub">${now.toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'long'})}</div>
+  <div class="calh"><b>${y}年${m+1}月</b><span><button data-c="-1" title="前の月">‹</button><button data-c="0" title="今月">●</button><button data-c="1" title="次の月">›</button></span></div>
+  <div class="cal">${['日','月','火','水','木','金','土'].map((d,i)=>`<b class="${i===0?'su':i===6?'sa2':''}">${d}</b>`).join('')}${cells}</div>`}
+ if(flyKind==='net'){const on=navigator.onLine;const row=(ic,t,d)=>`<div class="nrow"><span class="ic">${ic}</span><div><b>${esc(t)}</b><p>${esc(d)}</p></div></div>`;
+  f.innerHTML=`<h3 style="font-size:20px">ネットワーク</h3><div class="sub" style="margin-bottom:8px">${on?'インターネットに接続されています':'オフラインです'}</div>`
+  +row(IC.net,'インターネット',on?'接続済み':'接続されていません')
+  +row(IC.pc,'このPCの名前',NET.user)
+  +row(IC.user,'メッセージ（send）',NET.ready?'オンライン（ほかの Mado OS から受け取れます）':'接続していません')
+  +row(IC.browser,'ブラウザーのプロキシ',SJON===1?'Mado Server（このPC）':SJON===2?(BR.remote?'P2P ブリッジ（コード '+BR.remote+'）':'P2P ブリッジ（コード未設定）'):'使っていません')
+  +(SJON===1&&BR.srv?row(IC.wine,'P2P ブリッジ',BR.srv.on?`コード ${BR.srv.code}${BR.srv.links?' ・ '+BR.srv.links+' 台接続中':''}`:'オフ'):'')
+  +`<button class="btn out" style="width:100%;margin-top:10px;justify-content:center" data-set>ネットワークの設定を開く</button>`;if(SJON===1&&!BR.srv)brSrv().then(()=>{if(flyKind==='net')drawFly()})}}
+$('#fly').onclick=e=>{const c=e.target.closest('[data-c]');if(c){const v=+c.dataset.c;calM=v?new Date(calM.getFullYear(),calM.getMonth()+v,1):null;drawFly()}if(e.target.closest('[data-set]')){closeFly();openApp('settings','sys')}};
+setInterval(()=>{if(flyKind!=='cal')return;const now=new Date(),h=$('#fly h3'),sb=$('#fly .sub');if(h)h.textContent=now.toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',second:'2-digit'});if(sb)sb.textContent=now.toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'long'})},1000);
+addEventListener('pointerdown',e=>{if(flyKind&&!e.target.closest('#fly,#clock,#trayNet'))closeFly()});
+$('#trayNet').onclick=()=>openFly('net');
+$('#traySnd').onclick=()=>openFly('snd');
+function updVolIcon(){$('#traySnd').innerHTML='<span style="font-size:16px">'+volIcon()+'</span>';$('#traySnd').title=CFG.mute?'サウンド（ミュート）':'サウンド '+CFG.vol}
+function saveVol(){LS.set('mado.cfg',CFG);updVolIcon();document.querySelectorAll('audio,video').forEach(applyVol)}
+updVolIcon();
+
 function tick(){const d=new Date();$('#ct').textContent=d.toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});$('#cd').textContent=d.toLocaleDateString('ja-JP')}
 tick();setInterval(tick,10000);
-$('#clock').onclick=()=>toast(new Date().toLocaleString('ja-JP',{dateStyle:'full',timeStyle:'medium'}));
-addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();toggleStart(false)}if(e.altKey&&e.key.toLowerCase()==='w'&&WM.active){e.preventDefault();closeWin(WM.active)}});
+$('#clock').onclick=()=>{calM=null;openFly('cal')};
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();toggleStart(false);closeFly()}if(e.altKey&&e.key.toLowerCase()==='w'&&WM.active){e.preventDefault();closeWin(WM.active)}});
 
 /* ---------- double click (mouse & touch) ---------- */
 function onDbl(root,sel,fn){let last={t:0,k:null,x:0,y:0};root.addEventListener('click',e=>{const it=e.target.closest(sel);if(!it||e.button!==0)return;const k=it.dataset.n??it.dataset.p??it.dataset.k,now=Date.now();
  if(last.k===k&&now-last.t<500&&Math.abs(e.clientX-last.x)<12&&Math.abs(e.clientY-last.y)<12){last={t:0,k:null};fn(it,e)}else last={t:now,k,x:e.clientX,y:e.clientY}})}
 
+/* ---------- 範囲選択（ドラッグで四角く囲む） ---------- */
+function marquee(area,itemSel,onChange){
+ area.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest(itemSel)||e.target.closest('input,button,textarea'))return;
+  const add=e.ctrlKey||e.metaKey,keep=new Set(add?[...area.querySelectorAll(itemSel+'.sel')]:[]);const x0=e.clientX,y0=e.clientY;let box=null,moved=false;
+  const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<5)return;moved=true;ev.preventDefault();if(!box){box=document.createElement('div');box.className='marq';os.append(box)}
+   const r=area.getBoundingClientRect(),x1=Math.max(r.left,Math.min(ev.clientX,r.right)),y1=Math.max(r.top,Math.min(ev.clientY,r.bottom));
+   const L=Math.min(x0,x1),T=Math.min(y0,y1),W=Math.abs(x1-x0),H=Math.abs(y1-y0);Object.assign(box.style,{left:L+'px',top:T+'px',width:W+'px',height:H+'px'});
+   area.querySelectorAll(itemSel).forEach(it=>{const q=it.getBoundingClientRect();it.classList.toggle('sel',(q.right>L&&q.left<L+W&&q.bottom>T&&q.top<T+H)||keep.has(it))});onChange()};
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(box)box.remove();if(moved)area._marq=Date.now()};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up)})}
+function multiMenu(x,y,paths){menu(x,y,[{t:`${paths.length} 個の項目を開く`,ic:IC.folder,f:()=>paths.slice(0,20).forEach(p=>openPath(p))},'-',
+ {t:`${paths.length} 個の項目を削除`,ic:IC.x,f:async()=>{if(await confirmDlg(`${paths.length} 個の項目を削除しますか？`,'削除'))paths.forEach(p=>get(p)&&rm(p))}}])}
+
+/* ---------- app rename ---------- */
+async function renameApp(k){const cur=(CFG.names&&CFG.names[k])||(DSHORT.find(x=>x[0]===k)||[])[1]||APPS[k].name;const v=await ask('新しい名前（空にすると元に戻ります）',cur,'変更');if(v==null)return;
+ CFG.names=CFG.names||{};if(v.trim())CFG.names[k]=v.trim().slice(0,40);else delete CFG.names[k];applyCfg();renderDesk();renderBar();if($('#start').classList.contains('open'))renderStart();
+ for(const w of WM.wins.values())if(w.app===k&&(w.title===cur||w.title===APPS[k].name))w.setTitle(appName(k));toast(v.trim()?`「${v.trim()}」に変更しました`:'元の名前に戻しました')}
+const appMenu=k=>[{t:'開く',ic:APPS[k].ic,f:()=>openApp(k)},'-',{t:'名前の変更',ic:IC.txt,f:()=>renameApp(k)},...(CFG.names&&CFG.names[k]?[{t:'元の名前に戻す',ic:IC.reload,f:()=>{delete CFG.names[k];applyCfg();renderDesk();renderBar();toast('元の名前に戻しました')}}]:[])];
+
 /* ---------- desktop ---------- */
 let deskFirst=true;
-const DSHORT=[['pc','PC'],['browser','Mado ブラウザー'],['wine','Windowsアプリ実行'],['notepad','メモ帳'],['term','ターミナル']];
-function renderDesk(){const d=get('/Desktop');let n0=0;const st=()=>deskFirst?` style="--i:${n0++}"`:' style="animation:none"';$('#desk').innerHTML=DSHORT.map(([k,n])=>`<div class="di"${st()} data-k="${k}"><span class="ic">${APPS[k].ic}</span><span>${esc(n)}</span></div>`).join('')+Object.entries(d.c).map(([n,c])=>`<div class="di"${st()} data-p="${esc('/Desktop/'+n)}"><span class="ic">${iconFor(n,c)}</span><span>${esc(n)}</span></div>`).join('')}
+const DSHORT=[['pc','PC'],['browser','Mado ブラウザー'],['notepad','メモ帳'],['term','ターミナル']];
+function renderDesk(){const d=get('/Desktop');let n0=0;const st=()=>deskFirst?` style="--i:${n0++}"`:' style="animation:none"';$('#desk').innerHTML=DSHORT.map(([k,n])=>`<div class="di"${st()} data-k="${k}"><span class="ic">${APPS[k].ic}</span><span>${esc((CFG.names&&CFG.names[k])||n)}</span></div>`).join('')+Object.entries(d.c).map(([n,c])=>`<div class="di"${st()} data-p="${esc('/Desktop/'+n)}"><span class="ic">${iconFor(n,c)}</span><span>${esc(n)}</span></div>`).join('')}
 listeners.add(renderDesk);
 const desk=$('#desk');
-desk.onclick=e=>{desk.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));e.target.closest('.di')?.classList.add('sel')};
+desk.onclick=e=>{if(Date.now()-(desk._marq||0)<80)return;const i=e.target.closest('.di');if(i&&(e.ctrlKey||e.metaKey)){i.classList.toggle('sel');return}desk.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));i?.classList.add('sel')};
+marquee(desk,'.di',()=>{});
+const deskSel=()=>[...desk.querySelectorAll('.di.sel[data-p]')].map(x=>x.dataset.p);
+addEventListener('keydown',async e=>{const ae=document.activeElement;if(ae&&ae!==document.body&&ae!==desk)return;if(menuEl||$('#modal').style.display==='grid')return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'&&!WM.active){e.preventDefault();desk.querySelectorAll('.di').forEach(x=>x.classList.add('sel'))}
+ if(e.key==='Delete'){const ps=deskSel();if(ps.length&&await confirmDlg(ps.length>1?`${ps.length} 個の項目を削除しますか？`:`「${base(ps[0])}」を削除しますか？`,'削除'))ps.forEach(p=>get(p)&&rm(p))}
+ if(e.key==='Enter'){const sel=[...desk.querySelectorAll('.di.sel')];sel.slice(0,20).forEach(i=>i.dataset.k?openApp(i.dataset.k):openPath(i.dataset.p))}});
 onDbl(desk,'.di',i=>i.dataset.k?openApp(i.dataset.k):openPath(i.dataset.p));
 desk.oncontextmenu=e=>{e.preventDefault();const i=e.target.closest('.di');
+ if(i&&i.classList.contains('sel')&&deskSel().length>1)return multiMenu(e.clientX,e.clientY,deskSel());
+ if(i&&!i.classList.contains('sel')){desk.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));i.classList.add('sel')}
  if(i&&i.dataset.p)return fileMenu(e.clientX,e.clientY,i.dataset.p);
- if(i)return menu(e.clientX,e.clientY,[{t:'開く',ic:APPS[i.dataset.k].ic,f:()=>openApp(i.dataset.k)}]);
- menu(e.clientX,e.clientY,[{t:'新しいフォルダー',ic:IC.folder,f:async()=>{const n=await ask('フォルダー名','新しいフォルダー','作成');if(n)mk('/Desktop',n,dirNode())}},{t:'新しいテキスト ドキュメント',ic:IC.txt,f:async()=>{const n=await ask('ファイル名','新しいテキスト ドキュメント.txt','作成');if(n)mk('/Desktop',n,{t:'f',d:'',m:Date.now()})}},{t:'ファイルを取り込む…',ic:IC.file,f:async()=>{for(const f of await pickFiles())await importFile('/Desktop',f)}},'-',{t:'個人用設定',ic:IC.settings,f:()=>openApp('settings','look')},{t:'ターミナルで開く',ic:IC.term,f:()=>openApp('term','/Desktop')}])};
+ if(i)return menu(e.clientX,e.clientY,appMenu(i.dataset.k));
+ menu(e.clientX,e.clientY,[{t:'新しいフォルダー',ic:IC.folder,f:async()=>{const n=await ask('フォルダー名','新しいフォルダー','作成');if(n)mk('/Desktop',n,dirNode())}},{t:'新しいテキスト ドキュメント',ic:IC.txt,f:async()=>{const n=await ask('ファイル名','新しいテキスト ドキュメント.txt','作成');if(n)mk('/Desktop',n,{t:'f',d:'',m:Date.now()})}},{t:'ファイルを取り込む…',ic:IC.upload,f:async()=>{for(const f of await pickFiles())await importFile('/Desktop',f)}},'-',{t:'個人用設定',ic:IC.settings,f:()=>openApp('settings','look')},{t:'ターミナルで開く',ic:IC.term,f:()=>openApp('term','/Desktop')}])};
 desk.ondragover=e=>e.preventDefault();desk.ondrop=async e=>{e.preventDefault();for(const f of e.dataTransfer.files)await importFile('/Desktop',f)};
 function fileMenu(x,y,p,after){const n=get(p);menu(x,y,[{t:'開く',ic:iconFor(base(p),n),f:()=>openPath(p)},...(n.t==='f'?[{t:'メモ帳で開く',ic:IC.notepad,f:()=>openApp('notepad',p)}]:[]),'-',{t:'名前の変更',ic:IC.txt,f:async()=>{const v=await ask('新しい名前',base(p),'変更');if(v&&!ren(p,v))toast('その名前は使えません')}},{t:'削除',ic:IC.x,f:async()=>{if(await confirmDlg(`「${base(p)}」を削除しますか？`,'削除'))rm(p)}},'-',{t:'プロパティ',ic:IC.settings,f:()=>toast(`${base(p)} — ${n.t==='d'?'フォルダー':'ファイル'}、${fmtB(sizeOf(n))}${n.m?'、更新 '+new Date(n.m).toLocaleString('ja-JP'):''}`)}])}
 
 function openPath(p){const n=get(p);if(!n)return toast('見つかりません: '+p);if(n.t==='d')return openApp('explorer',p);const e=ext(p);
- const wk=kindOf(p);if(wk==='pe')return openApp('wine',p);if(wk)return runWin(p);if(['png','jpg','jpeg','gif','webp','bmp'].includes(e))return openApp('photos',p);
+ const wk=kindOf(p);if(wk==='pe')return openPE(p);if(wk)return runWin(p);if(mediaKind(p))return openApp('media',p);if(['png','jpg','jpeg','gif','webp','bmp'].includes(e))return openApp('photos',p);
  if(n.bin)return toast('このファイルを開けるアプリがありません');openApp('notepad',p)}
 
 /* ---------- messaging (PeerJS) ---------- */
@@ -465,7 +547,7 @@ async function netStart(name){netStop();await loadPeer();return new Promise((ok,
  setTimeout(()=>fail('接続がタイムアウトしました'),15000)})}
 function recv(c,d){if(!d||d.type!=='msg')return;const real=unpid(c.peer),m={from:typeof d.from==='string'&&d.from.toLowerCase()===real?d.from:real,text:String(d.text||'').slice(0,2000),at:Date.now()};
  try{c.send({type:'ack',id:d.id})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},1500);
- toast(`${m.from} からメッセージ: ${m.text}`);netLog(`[受信 ${new Date(m.at).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})}] ${m.from}: ${m.text}`,'#7fd4a0')}
+ sysSound('msg');openMsg(m);netLog(`[受信 ${new Date(m.at).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})}] ${m.from}: ${m.text}`,'#7fd4a0')}
 function netSend(to,text){return new Promise((ok,ng)=>{if(!NET.ready)return ng(Error('通信の準備ができていません。少し待ってからもう一度送ってください'));
  if(to.toLowerCase()===NET.user.toLowerCase())return ng(Error('このPC自身には送れません'));
  const id=Math.random().toString(36).slice(2),target=pid(to),c=NET.peer.connect(target,{reliable:true});let fin=false;
@@ -473,11 +555,13 @@ function netSend(to,text){return new Promise((ok,ng)=>{if(!NET.ready)return ng(E
  const pe=e=>{if(e.type==='peer-unavailable'&&String(e.message).includes(target))end(Error(`「${to}」は今オフラインです`))};NET.peer.on('error',pe);
  c.on('open',()=>c.send({type:'msg',id,text,from:NET.user}));c.on('data',d=>{if(d&&d.type==='ack'&&d.id===id)end()});c.on('error',e=>end(e));
  const tm=setTimeout(()=>end(Error(`「${to}」に届きませんでした（オフラインかもしれません）`)),10000)})}
+const MSGW=new Map();
+function openMsg(m){const k=m.from.toLowerCase();const w=MSGW.get(k);if(w&&WM.wins.has(w.id)){w.addMsg(m,false);if(w.min)restore(w);focus(w);return}const nw=openApp('msgwin',m);if(nw)MSGW.set(k,nw)}
 function updNet(){const b=$('#trayNet');if(!b)return;b.style.color=NET.ready?'var(--acc)':'';b.title=NET.ready?`PC名: ${NET.user}（オンライン）`:'ネットワーク';const su=$('#suser span:last-child');if(su)su.textContent=NET.user}
 
 /* ---------- Scramjet proxy + P2P bridge ---------- */
 // SJON: 1 = PC の Mado Server から開いた / 2 = 他の端末用（web フォルダー、P2P ブリッジ経由）
-const SJON=+window.__MADO_SJ||0,SJB=new URL('.',location.href).pathname;let SJP=null,SJC=null;
+const SJON=+window.__MADO_SJ||0,ED=SJON===1?' Local版':'',SJB=new URL('.',location.href).pathname;let SJP=null,SJC=null;
 const loadJS=src=>new Promise((ok,ng)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>ng(Error(src+' を読み込めません'));document.head.append(sc)});
 const BRP='mado-bridge-v1-',BRURL='wss://mado-p2p.invalid/';
 const BR={srv:null,remote:LS.get('mado.bridge.remote',''),peer:null,links:0,state:'off',subs:new Set()};
@@ -686,7 +770,7 @@ async function runBatch(con,path,args=[]){
    if(cmd==='msg'){const m=rest.match(/^\s*\S+\s+(.*)$/);await msgBox(m?m[1]:'','メッセージ');return}
    if(cmd==='cd'||cmd==='chdir'||cmd==='cd..'){const t=cmd==='cd..'?'..':rest.trim().replace(/^\/d\s+/i,'');if(!t){out(madoToWin(con.cwd));return}const p=winPath(t,con.cwd);if(get(p)?.t==='d')con.cwd=p;else{errl(1);out('指定されたパスが見つかりません。')}return}
    if(/^[a-z]:$/i.test(cmd))return;
-   if(cmd==='ver'){out('Mado OS [Version 0.1]');return}
+   if(cmd==='ver'){out('Mado OS'+ED+' [Version 1.0]');return}
    if(cmd==='dir'){const p=winPath(rest.trim().replace(/\/\w+/g,'').trim()||'.',con.cwd),n=get(p);if(!n||n.t!=='d'){out('ファイルが見つかりません');errl(1);return}out(' '+madoToWin(p)+' のディレクトリ');for(const[k,c]of Object.entries(n.c))out((c.t==='d'?'<DIR>          ':String(sizeOf(c)).padStart(14)+' ')+' '+k);return}
    if(cmd==='type'){const t=scriptText(winPath(rest.trim(),con.cwd));if(t==null){errl(1);out('指定されたファイルが見つかりません。')}else t.replace(/\r/g,'').split('\n').forEach(l=>out(l));return}
    if(cmd==='md'||cmd==='mkdir'){const p=winPath(rest.trim(),con.cwd);if(!get(p))mk(parent(p),base(p),dirNode());return}
@@ -907,7 +991,7 @@ async function runPS(con,path,args=[]){const src=(scriptText(path)||'').replace(
 
 /* ---- DOS プログラム（js-dos / DOSBox） ---- */
 const DOS_OK=()=>SJON>0;
-function isDosBinary(b){if(!b||b.length<2)return false;if(!(b[0]===0x4d&&b[1]===0x5a))return true;const v=new DataView(b.buffer,b.byteOffset,b.byteLength);if(b.length<0x40)return true;const pe=v.getUint32(0x3c,true);if(pe+2>b.length)return true;
+function isDosBinary(b,name){if(!b||b.length<2)return false;if(!(b[0]===0x4d&&b[1]===0x5a))return /\.com$/i.test(name||'');const v=new DataView(b.buffer,b.byteOffset,b.byteLength);if(b.length<0x40)return true;const pe=v.getUint32(0x3c,true);if(pe+2>b.length)return true;
  const sig=String.fromCharCode(b[pe]||0,b[pe+1]||0);return !(sig==='PE'||sig==='NE'||sig==='LE'||sig==='LX')}
 function neInfo(b){if(b[0]!==0x4d||b[1]!==0x5a)return null;const v=new DataView(b.buffer,b.byteOffset,b.byteLength);const pe=v.getUint32(0x3c,true);return String.fromCharCode(b[pe]||0,b[pe+1]||0)}
 
@@ -952,41 +1036,69 @@ function localHTML(html,dir,opts={}){const doc=new DOMParser().parseFromString(h
  (doc.head||doc.documentElement).prepend(hook);
  return '<!DOCTYPE html>'+doc.documentElement.outerHTML}
 
+/* ---- 音声・動画 ---- */
+const mediaKind=p=>{const e=ext(p);return['mp3','wav','ogg','oga','m4a','aac','flac','opus','weba','wma'].includes(e)?'audio':['mp4','webm','ogv','mov','m4v','mkv'].includes(e)?'video':null};
+
+function openPE(p){const b=fileBytes(p);if(b&&isDosBinary(b,p))return openApp('dos',p);
+ toast(b?'Windows のプログラム（.exe・.msi など）は Mado OS では実行できません':'このファイルの中身は残っていません。もう一度取り込んでください')}
+
 /* Windows 形式を開く */
 function runWin(p){const k=kindOf(p);
  if(k==='batch'||k==='wsh'||k==='vbs'||k==='ps')return openApp('term',{run:p});
  if(k==='reg')return openReg(p);if(k==='lnk')return openLnk(p);if(k==='url')return openUrlFile(p);if(k==='zip')return extractZip(p);
  if(k==='html')return openApp('browser','mado://file'+norm(p));if(k==='hta')return openApp('hta',p);
- return openApp('wine',p)}
+ return openPE(p)}
+
+/* ---------- サウンド ---------- */
+function volIcon(){const m=CFG.mute||CFG.vol===0,v=CFG.vol;return sv(`<path d="M5 12h5l7-6v20l-7-6H5z" fill="currentColor"/>${m?'<path d="M21 12l7 8M28 12l-7 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>':(v>0?'<path d="M21 12.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>':'')+(v>40?'<path d="M24.5 9a10 10 0 0 1 0 14" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>':'')}`)}
+const applyVol=el=>{try{el.volume=CFG.vol/100;el.muted=!!CFG.mute}catch(e){}};
+let AC=null;
+function sysSound(kind,force){if(!force&&!CFG.sysSnd)return;if(CFG.mute||!CFG.vol)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+ const notes={start:[[523.25,0],[659.25,.12],[783.99,.24],[1046.5,.36]],stop:[[783.99,0],[659.25,.14],[523.25,.28],[392,.42]],msg:[[880,0],[1318.5,.11]],ding:[[1046.5,0]]}[kind]||[[880,0]];
+ const g=AC.createGain();g.gain.value=(CFG.vol/100)*.25;g.connect(AC.destination);const t0=AC.currentTime+.02;
+ for(const[f,d]of notes){const o=AC.createOscillator(),e=AC.createGain();o.type='sine';o.frequency.value=f;e.gain.setValueAtTime(0,t0+d);e.gain.linearRampToValueAtTime(1,t0+d+.015);e.gain.exponentialRampToValueAtTime(.001,t0+d+.5);o.connect(e).connect(g);o.start(t0+d);o.stop(t0+d+.55)}}catch(e){}}
 
 /* ---------- apps ---------- */
 const APPS={
 pc:{name:'PC',ic:IC.pc,hidden:1,init(b,w){w.close();openApp('explorer','/')}},
 explorer:{name:'エクスプローラー',ic:IC.folder,w:780,h:500,init(b,w,arg){
- let cur=arg&&get(arg)?.t==='d'?norm(arg):'/Documents',hist=[],sel=null;
- b.innerHTML=`<div class="tool"><button class="btn" data-a="back" title="戻る">←</button><button class="btn" data-a="up" title="上へ">↑</button><input class="inp addr"><button class="btn" data-a="nf">${IC.folder}新規フォルダー</button><button class="btn" data-a="nt">${IC.txt}新規テキスト</button><button class="btn" data-a="imp">取り込む</button></div><div class="ex"><nav></nav><main></main></div><div class="stat"></div>`;
+ let cur=arg&&get(arg)?.t==='d'?norm(arg):'/Documents',hist=[],sel=new Set(),last=null;
+ b.innerHTML=`<div class="tool"><button class="btn" data-a="back" title="戻る">←</button><button class="btn" data-a="up" title="上へ">↑</button><input class="inp addr"><button class="btn" data-a="nf">${IC.folder}新規フォルダー</button><button class="btn" data-a="nt">${IC.txt}新規テキスト</button><button class="btn" data-a="imp">${IC.upload}取り込む</button></div><div class="ex"><nav></nav><main></main></div><div class="stat"></div>`;
  const nav=$('nav',b),main=$('main',b),addr=$('.addr',b);
  const PL=[['/','PC',IC.pc],['/Desktop','デスクトップ',IC.folder],['/Documents','ドキュメント',IC.folder],['/Downloads','ダウンロード',IC.folder],['/Pictures','ピクチャ',IC.folder]];
- const go=(p,push=true)=>{const n=get(p);if(!n||n.t!=='d')return toast('フォルダーが見つかりません');if(push&&p!==cur)hist.push(cur);cur=norm(p);sel=null;main.classList.remove('fx');draw();main.offsetWidth;main.classList.add('fx');clearTimeout(main._t);main._t=setTimeout(()=>main.classList.remove('fx'),500)};
+ const go=(p,push=true)=>{const n=get(p);if(!n||n.t!=='d')return toast('フォルダーが見つかりません');if(push&&p!==cur)hist.push(cur);cur=norm(p);sel=new Set();main.classList.remove('fx');draw();main.offsetWidth;main.classList.add('fx');clearTimeout(main._t);main._t=setTimeout(()=>main.classList.remove('fx'),500)};
  const draw=()=>{if(!get(cur))cur='/';const n=get(cur);addr.value=cur;w.setTitle((base(cur)||'PC')+' - エクスプローラー');
   nav.innerHTML=PL.map(([p,t,i])=>`<button data-p="${p}" class="${p===cur?'on':''}"><span style="font-size:18px">${i}</span><span>${t}</span></button>`).join('');
   const ents=Object.entries(n.c).sort((a,b)=>(a[1].t===b[1].t?a[0].localeCompare(b[0],'ja'):a[1].t==='d'?-1:1));
-  main.innerHTML=ents.map(([nm,c])=>`<div class="fi${sel===nm?' sel':''}" data-n="${esc(nm)}"><span class="ic">${iconFor(nm,c)}</span><span>${esc(nm)}</span></div>`).join('')||'<div class="empty">このフォルダーは空です</div>';
+  for(const x of [...sel])if(!n.c[x])sel.delete(x);
+   main.innerHTML=ents.map(([nm,c])=>`<div class="fi${sel.has(nm)?' sel':''}" data-n="${esc(nm)}"><span class="ic">${iconFor(nm,c)}</span><span>${esc(nm)}</span></div>`).join('')||'<div class="empty">このフォルダーは空です</div>';
   stat()};
- const stat=()=>{$('.stat',b).textContent=`${Object.keys(get(cur)?.c||{}).length} 個の項目`+(sel?` ・ 「${sel}」を選択`:'')};
+ const stat=()=>{$('.stat',b).textContent=`${Object.keys(get(cur)?.c||{}).length} 個の項目`+(sel.size===1?` ・ 「${[...sel][0]}」を選択`:sel.size?` ・ ${sel.size} 個を選択`:'')};
+ const paint=()=>{main.querySelectorAll('.fi').forEach(x=>x.classList.toggle('sel',sel.has(x.dataset.n)));stat()};
  nav.onclick=e=>{const x=e.target.closest('button');if(x)go(x.dataset.p)};
  addr.onkeydown=e=>{if(e.key==='Enter')go(addr.value)};
- main.onclick=e=>{const f=e.target.closest('.fi');sel=f?f.dataset.n:null;main.querySelectorAll('.fi').forEach(x=>x.classList.toggle('sel',x.dataset.n===sel));stat()};
+ main.onclick=e=>{if(Date.now()-(main._marq||0)<80)return;const f=e.target.closest('.fi');if(!f){sel.clear();paint();return}const n=f.dataset.n;
+  if(e.ctrlKey||e.metaKey){sel.has(n)?sel.delete(n):sel.add(n)}
+  else if(e.shiftKey&&last){const all=[...main.querySelectorAll('.fi')].map(x=>x.dataset.n),a=all.indexOf(last),z=all.indexOf(n);sel=new Set(all.slice(Math.min(a,z),Math.max(a,z)+1))}
+  else sel=new Set([n]);last=n;paint()};
+ marquee(main,'.fi',()=>{sel=new Set([...main.querySelectorAll('.fi.sel')].map(x=>x.dataset.n));stat()});
  onDbl(main,'.fi',f=>{const p=join(cur,f.dataset.n);const n=get(p);if(!n)return;n.t==='d'?go(p):openPath(p)});
- main.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();const f=e.target.closest('.fi');if(f)return fileMenu(e.clientX,e.clientY,join(cur,f.dataset.n));
-  menu(e.clientX,e.clientY,[{t:'新しいフォルダー',ic:IC.folder,f:()=>act('nf')},{t:'新しいテキスト ドキュメント',ic:IC.txt,f:()=>act('nt')},{t:'ファイルを取り込む…',ic:IC.file,f:()=>act('imp')},'-',{t:'ターミナルで開く',ic:IC.term,f:()=>openApp('term',cur)}])};
+ main.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();const f=e.target.closest('.fi');
+  if(f&&sel.has(f.dataset.n)&&sel.size>1)return multiMenu(e.clientX,e.clientY,[...sel].map(x=>join(cur,x)));
+  if(f){sel=new Set([f.dataset.n]);paint();return fileMenu(e.clientX,e.clientY,join(cur,f.dataset.n))}
+  menu(e.clientX,e.clientY,[{t:'新しいフォルダー',ic:IC.folder,f:()=>act('nf')},{t:'新しいテキスト ドキュメント',ic:IC.txt,f:()=>act('nt')},{t:'ファイルを取り込む…',ic:IC.upload,f:()=>act('imp')},'-',{t:'ターミナルで開く',ic:IC.term,f:()=>openApp('term',cur)}])};
  main.ondragover=e=>e.preventDefault();main.ondrop=async e=>{e.preventDefault();for(const f of e.dataTransfer.files)await importFile(cur,f)};
  const act=async a=>{if(a==='back'&&hist.length)go(hist.pop(),false);if(a==='up')go(parent(cur));
   if(a==='nf'){const n=await ask('フォルダー名','新しいフォルダー','作成');if(n)mk(cur,n,dirNode())}
   if(a==='nt'){const n=await ask('ファイル名','新しいテキスト ドキュメント.txt','作成');if(n)mk(cur,n,{t:'f',d:'',m:Date.now()})}
   if(a==='imp')for(const f of await pickFiles())await importFile(cur,f)};
  $('.tool',b).onclick=e=>{const x=e.target.closest('[data-a]');if(x)act(x.dataset.a)};
- b.tabIndex=0;b.onkeydown=async e=>{if(!sel||e.target===addr)return;const p=join(cur,sel);if(e.key==='Delete'&&await confirmDlg(`「${sel}」を削除しますか？`,'削除'))rm(p);if(e.key==='F2'){const v=await ask('新しい名前',sel,'変更');if(v)ren(p,v)}if(e.key==='Enter')openPath(p)};
+ b.tabIndex=0;b.onkeydown=async e=>{if(e.target===addr)return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'){e.preventDefault();sel=new Set(Object.keys(get(cur).c));paint();return}
+  if(!sel.size)return;const ps=[...sel].map(x=>join(cur,x));
+  if(e.key==='Delete'&&await confirmDlg(ps.length>1?`${ps.length} 個の項目を削除しますか？`:`「${[...sel][0]}」を削除しますか？`,'削除')){ps.forEach(p=>get(p)&&rm(p));sel.clear()}
+  if(e.key==='F2'&&sel.size===1){const o=[...sel][0];const v=await ask('新しい名前',o,'変更');if(v&&ren(join(cur,o),v))sel=new Set([v])}
+  if(e.key==='Enter'){if(ps.length===1&&get(ps[0])?.t==='d')go(ps[0]);else ps.slice(0,20).forEach(p=>openPath(p))}};
  listeners.add(draw);draw();return{onClose:()=>listeners.delete(draw),onArgs:p=>p&&go(p)}}},
 notepad:{name:'メモ帳',ic:IC.notepad,w:640,h:440,init(b,w,arg){
  let path=arg&&get(arg)?.t==='f'?norm(arg):null,dirty=false;
@@ -1041,7 +1153,7 @@ term:{name:'ターミナル',ic:IC.term,w:700,h:420,init(b,w,arg){
  const con={print:(t,c)=>String(t).split(/\r?\n/).forEach(x=>pr(x,c)),clear:()=>{out.innerHTML=''},title:t=>w.setTitle(t),env,get cwd(){return cwd},set cwd(v){cwd=v},alive:()=>alive,startCmd:t=>winStart(t,cwd),
   input:p=>new Promise(r=>{$('.ps',b).textContent=p||'';waitRes=r;inp.focus()}),key:()=>new Promise(r=>{keyRes=r;inp.focus()}),wait:ms=>new Promise(r=>{const t0=Date.now(),iv=setInterval(()=>{if(!alive||Date.now()-t0>=ms){clearInterval(iv);r()}},50)})};
  const runIt=async(p,a=[])=>{running=true;$('.ps',b).textContent='';try{await runScript(con,p,a)}catch(e){pr('エラー: '+(e.message||e),'#f88')}running=false;if(!alive)return;if(RUN&&con.exitAfter&&p===RUN.run){w.close();return}con.exitAfter=false;pr('');ps();inp.focus()};
- if(RUN)setTimeout(()=>runIt(RUN.run,RUN.args||[]),0);else{pr(`Mado OS ターミナル [バージョン 0.1]\nこのPCの名前: ${NET.user}\n「help」でコマンド一覧を表示します。\n`);ps()}
+ if(RUN)setTimeout(()=>runIt(RUN.run,RUN.args||[]),0);else{pr(`Mado OS${ED} ターミナル [バージョン 1.0]\nこのPCの名前: ${NET.user}\n「help」でコマンド一覧を表示します。\n`);ps()}
  const res=p=>p?(p.startsWith('/')?norm(p):join(cwd,p)):cwd;
  const HELP=[['ファイル',[['ls [フォルダー]','中身を一覧表示（dir でも可）'],['cd フォルダー','フォルダーを移動。cd .. で1つ上へ'],['pwd','今いる場所を表示'],['cat ファイル','ファイルの中身を表示（type でも可）'],['echo 文字 > ファイル','ファイルに文字を書き込む'],['mkdir 名前','フォルダーを作る'],['touch 名前','空のファイルを作る'],['rm 名前','ファイルやフォルダーを削除（del でも可）'],['mv 名前 新しい名前','名前を変える'],['tree','フォルダーの中身を木の形で表示']]],
   ['アプリ',[['apps','開けるアプリの一覧'],['open 名前','アプリやファイルを開く（start でも可）','例: open browser / open メモ.txt'],['ファイル名','.bat / .cmd / .vbs / .js / .ps1 は名前だけで実行','例: setup.bat  または  hello']]],
@@ -1059,7 +1171,7 @@ term:{name:'ターミナル',ic:IC.term,w:700,h:420,init(b,w,arg){
   mv:a=>{const p=res(a[0]);if(!get(p)||!a[1])return pr('使い方: mv 元 新しい名前','#f88');if(!ren(p,a[1]))pr('名前を変更できません','#f88')},
   tree:a=>{const lines=[];(function wk(n,pre){const e=Object.entries(n.c);e.forEach(([k,c],i)=>{const last=i===e.length-1;lines.push(pre+(last?'└─ ':'├─ ')+k);if(c.t==='d')wk(c,pre+(last?'   ':'│  '))})})(get(res(a[0]))||FS,'');pr(lines.join('\n')||'(空)')},
   open:a=>{if(!a[0])return;APPS[a[0]]?openApp(a[0]):openPath(res(a[0]))},apps:()=>pr(Object.entries(APPS).filter(x=>!x[1].hidden).map(([k,v])=>k.padEnd(10)+v.name).join('\n')),
-  date:()=>pr(new Date().toLocaleString('ja-JP')),ver:()=>pr('Mado OS バージョン 0.1 (webOS)'),clear:()=>out.innerHTML='',exit:()=>w.close()};
+  date:()=>pr(new Date().toLocaleString('ja-JP')),ver:()=>pr('Mado OS'+ED+' バージョン 1.0 (webOS)'),clear:()=>out.innerHTML='',exit:()=>w.close()};
  Object.assign(C,{dir:C.ls,type:C.cat,del:C.rm,cls:C.clear,start:C.open});
  inp.onkeydown=e=>{if(keyRes){e.preventDefault();const r=keyRes;keyRes=null;inp.value='';r();return}
   if(e.key==='Enter'&&waitRes){const v=inp.value;inp.value='';pr($('.ps',b).textContent+v);$('.ps',b).textContent='';const r=waitRes;waitRes=null;r(v);return}
@@ -1073,7 +1185,7 @@ term:{name:'ターミナル',ic:IC.term,w:700,h:420,init(b,w,arg){
 tm:{name:'タスク マネージャー',ic:IC.tm,w:620,h:400,single:1,init(b,w){let sel=null;
  b.innerHTML='<div class="tool"><span style="flex:1;padding-left:4px" class="sum"></span><button class="btn out" data-a="end">タスクを終了</button></div><div class="tm"><table><thead><tr><th>名前</th><th>状態</th><th>ID</th></tr></thead><tbody></tbody></table></div>';
  const draw=()=>{const fs=sizeOf(FS);$('.sum',b).textContent=`実行中 ${WM.wins.size} ・ ストレージ使用量 ${fmtB(fs)} ・ セッション内バイナリ ${MEM.size} 件`;
-  $('tbody',b).innerHTML=[...WM.wins.values()].map(o=>`<tr data-i="${o.id}" class="${o.id===sel?'sel':''}"><td>${esc(o.title||APPS[o.app].name)}</td><td>${o.min?'最小化':WM.active===o?'アクティブ':'実行中'}</td><td>${o.id}</td></tr>`).join('')};
+  $('tbody',b).innerHTML=[...WM.wins.values()].map(o=>`<tr data-i="${o.id}" class="${o.id===sel?'sel':''}"><td>${esc(o.title||appName(o.app))}</td><td>${o.min?'最小化':WM.active===o?'アクティブ':'実行中'}</td><td>${o.id}</td></tr>`).join('')};
  $('tbody',b).onclick=e=>{const r=e.target.closest('tr');sel=r?+r.dataset.i:null;draw()};
  $('[data-a=end]',b).onclick=()=>{const o=WM.wins.get(sel);if(o&&o!==w)closeWin(o);sel=null;draw()};
  const iv=setInterval(draw,1000);draw();return{onClose:()=>clearInterval(iv)}}},
@@ -1090,8 +1202,8 @@ settings:{name:'設定',ic:IC.settings,w:820,h:540,single:1,init(b,w,arg){
   if(pg==='sys')main.innerHTML=`<h2>システム</h2>${brCard()}<div class="card"><div><b>PC名</b><p>ほかのPCから「send PC名 メッセージ」で届く名前。${NET.ready?'オンライン':'未接続'}</p></div><form id="pcf" style="display:flex;gap:8px"><input class="inp" name="n" value="${esc(NET.user)}" maxlength="20" style="width:12em"><button class="btn out">変更</button></form></div><div class="card"><div><b>ストレージ</b><p>このブラウザーに保存されている仮想ディスクの使用量</p></div><span>${fmtB(sizeOf(FS))}</span></div>
   <div class="card"><div><b>ディスクを初期化</b><p>すべてのファイルを消して最初の状態に戻します</p></div><button class="btn out" id="rst">初期化</button></div>
   <div class="card"><div><b>画面</b><p>${innerWidth} × ${innerHeight} ・ 倍率 ${devicePixelRatio}</p></div></div>`;
-  if(pg==='about')main.innerHTML=`<h2>バージョン情報</h2><div class="card" style="justify-content:flex-start"><span style="font-size:56px">${IC.start}</span><div><b style="font-size:18px">Mado OS</b><p>バージョン 0.1 ・ ブラウザー上で動く webOS</p></div></div>
-  <div class="card"><div><b>Windows アプリ互換レイヤー</b><p>.exe の解析: 対応 ・ 実行エンジン: 未接続（次の段階で Boxedwine を組み込み予定）</p></div></div>
+  if(pg==='about')main.innerHTML=`<h2>バージョン情報</h2><div class="card" style="justify-content:flex-start"><span style="font-size:56px">${IC.start}</span><div><b style="font-size:18px">Mado OS${ED}</b><p>バージョン 1.0${SJON===1?' ・ このPCの Mado Server で動いています':' ・ ブラウザー上で動く webOS'}</p></div></div>
+  <div class="card"><div><b>Windows のファイル</b><p>.bat・.vbs・.js・.ps1・.reg・.zip・DOS プログラムなどに対応 ・ Windows の .exe は実行できません</p></div></div>
   <div class="card"><div><b>ブラウザー</b><p>${esc(navigator.userAgent)}</p></div></div>`;
   const th=$('#thm',main);if(th){th.value=CFG.theme;th.onchange=()=>{CFG.theme=th.value;applyCfg()}}
   const mo=$('#mot',main);if(mo){mo.value=CFG.motion;mo.onchange=()=>{CFG.motion=mo.value;applyCfg();toast(mo.value==='off'?'アニメーションをオフにしました':'アニメーションをオンにしました')}}
@@ -1179,7 +1291,7 @@ browser:{name:'Mado ブラウザー',ic:IC.browser,w:1000,h:640,init(b,w,arg){
    <div class="card"><div><b>プロキシ</b><p>${SJON===1?'Mado Server（Scramjet）で、すべてのサイトをプロキシ経由で表示しています':SJON===2?'P2P ブリッジで PC の Mado Server につなぎ、プロキシ経由で表示しています。ブリッジコードは設定 → システム で変えられます':'使っていません。Mado Server から Mado OS を開くと、自動でプロキシ（Scramjet）を使います'}</p></div></div>
    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn out" data-act="reset">閲覧データを消去</button><button class="btn pri">保存</button></div></form></div>`;
    const f=$('.bset',v);f.home.value=S.home;f.eng.value=S.eng;return '設定'}
-  if(pg==='about'){v.innerHTML=`<div class="ip"><div class="card" style="justify-content:flex-start"><span style="font-size:56px">${IC.browser}</span><div><b style="font-size:18px">Mado ブラウザー</b><p>バージョン 0.1 ・ Mado OS 内蔵</p></div></div>
+  if(pg==='about'){v.innerHTML=`<div class="ip"><div class="card" style="justify-content:flex-start"><span style="font-size:56px">${IC.browser}</span><div><b style="font-size:18px">Mado ブラウザー</b><p>バージョン 1.0 ・ Mado OS 内蔵</p></div></div>
    <div class="card"><div><b>仕組み</b><p>タブごとにページを iframe で表示します。履歴とブックマークはこのブラウザーの中に保存されます。</p></div></div>
    <div class="card"><div><b>表示できないサイトについて</b><p>多くの大手サイトは、他のページの中に埋め込まれるのを禁止しています。Mado Server（mado-server フォルダー）から Mado OS を開くと、オープンソースのプロキシ Scramjet を使って、ページの JavaScript まで書き換えて表示します。Claude のプレビューや GitHub Pages からはプロキシを使えません。</p></div></div>
    <div class="card"><div><b>ショートカット</b><p>Ctrl+T 新しいタブ ・ Ctrl+W タブを閉じる ・ Ctrl+L アドレスバー ・ Ctrl+Tab 次のタブ ・ F5 再読み込み ・ Alt+←/→ 戻る/進む</p></div></div></div>`;return 'このブラウザーについて'}
@@ -1221,7 +1333,7 @@ browser:{name:'Mado ブラウザー',ic:IC.browser,w:1000,h:640,init(b,w,arg){
   if(d.mado==='local'&&typeof d.path==='string'&&get(d.path)){const k=kindOf(d.path);k==='html'?go(t,'mado://file'+norm(d.path)):openPath(d.path)}};
  addEventListener('message',onMsg);
  newTab(arg);return{newTab,onClose:()=>removeEventListener('message',onMsg)}}},
-wine:{name:'Windowsアプリ実行',ic:IC.wine,w:680,h:600,single:1,init(b,w,arg){
+wine:{name:'Windowsアプリ実行',ic:IC.wine,w:680,h:600,single:1,hidden:1,init(b,w,arg){
  const FMT=[['.bat .cmd','バッチ ファイル','コマンド プロンプトとして実行',1],['.vbs','VBScript','実行（MsgBox・InputBox など）',1],['.js','JScript','Windows Script Host として実行',1],['.ps1','PowerShell','実行（Write-Host・Read-Host など）',1],
   ['.exe .com（DOS）','DOS プログラム','DOSBox で実行',DOS_OK()],['.reg','レジストリ','Mado のレジストリに追加',1],['.lnk','ショートカット','リンク先を開く',1],['.url','インターネット ショートカット','ブラウザーで開く',1],['.zip','圧縮フォルダー','展開してから実行',1],
   ['.exe（Windows）','Windows アプリ','Boxedwine で実行（32 ビットまで）',SJON>0],['.msi','インストーラー','Boxedwine で実行',SJON>0],['.html .htm','HTML','ブラウザーで開く（画像・CSS も読み込む）',1],['.hta','HTML アプリ','専用ウィンドウで実行',1]];
@@ -1232,8 +1344,9 @@ wine:{name:'Windowsアプリ実行',ic:IC.wine,w:680,h:600,single:1,init(b,w,arg
  const show=(p)=>{const name=base(p),k=kindOf(p);w.setTitle(name+' - Windowsアプリ実行');
   if(k&&k!=='pe'){res.innerHTML=card(name,WINX_LABEL[k],'実行しました','ok');runWin(p);return}
   const bytes=fileBytes(p);if(!bytes||!bytes.length){res.innerHTML=card(name,'このファイルの中身は前のセッションのもので残っていません。もう一度取り込んでください。','読めません','ng');return}
+  if(!(bytes[0]===0x4d&&bytes[1]===0x5a)&&!(bytes[0]===0xd0&&bytes[1]===0xcf)&&!isDosBinary(bytes,p)){const media=mediaKind(p);res.innerHTML=card(name,fmtB(bytes.length)+' ・ '+madoToWin(p),'プログラムではありません','mid',`<p class="note" style="font-size:13px;color:var(--ink)">Windows で実行する形式のファイルではありません。${media?'メディア プレーヤーで開きます。':'対応するアプリで開いてください。'}</p>`);if(media)openPath(p);return}
   if(bytes[0]===0xd0&&bytes[1]===0xcf&&bytes[2]===0x11&&bytes[3]===0xe0){res.innerHTML=card(name,'Windows インストーラー（.msi） ・ '+fmtB(bytes.length),'試せます','mid','<p class="note" style="font-size:13px;color:var(--ink)">Boxedwine の msiexec でインストーラーを起動します。インストールした内容は、その実行ウィンドウの中だけに残ります。</p><div class="card" id="bwc"></div>');bwCard(p,null);return}
-  if(ext(p)==='com'||isDosBinary(bytes)){res.innerHTML=card(name,'DOS プログラム ・ '+fmtB(bytes.length),DOS_OK()?'実行できます':'Mado Server が必要',DOS_OK()?'ok':'mid',`<p class="note" style="font-size:13px;color:var(--ink)">MS-DOS 用のプログラムです。DOSBox（js-dos）で動かします。同じフォルダーのファイルも一緒に読み込まれます。</p><div class="card"><div><b>実行</b><p>${DOS_OK()?'DOSBox のウィンドウで起動します':'Mado Server から開いた Mado OS で実行できます'}</p></div><button class="btn pri" data-run ${DOS_OK()?'':'disabled style="opacity:.5"'}>DOSBox で実行</button></div>`);
+  if(isDosBinary(bytes,p)){res.innerHTML=card(name,'DOS プログラム ・ '+fmtB(bytes.length),DOS_OK()?'実行できます':'Mado Server が必要',DOS_OK()?'ok':'mid',`<p class="note" style="font-size:13px;color:var(--ink)">MS-DOS 用のプログラムです。DOSBox（js-dos）で動かします。同じフォルダーのファイルも一緒に読み込まれます。</p><div class="card"><div><b>実行</b><p>${DOS_OK()?'DOSBox のウィンドウで起動します':'Mado Server から開いた Mado OS で実行できます'}</p></div><button class="btn pri" data-run ${DOS_OK()?'':'disabled style="opacity:.5"'}>DOSBox で実行</button></div>`);
    const rb=$('[data-run]',res);if(rb)rb.onclick=()=>openApp('dos',p);return}
   const sig=neInfo(bytes);if(sig==='NE'){res.innerHTML=card(name,'Windows 3.x 用（16 ビット） ・ '+fmtB(bytes.length),'動く見込みあり','mid','<p class="note" style="font-size:13px;color:var(--ink)">16 ビットの Windows アプリです。Boxedwine は 16 ビットのアプリにも対応しています。</p><div class="card" id="bwc"></div>');bwCard(p,null);return}
   let info;try{info=parsePE(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength))}catch(e){res.innerHTML=card(name,e.message,'解析不可','ng');return}
@@ -1258,13 +1371,16 @@ wine:{name:'Windowsアプリ実行',ic:IC.wine,w:680,h:600,single:1,init(b,w,arg
 dos:{name:'DOSBox',ic:IC.exe,w:720,h:520,hidden:1,init(b,w,arg){
  b.innerHTML='<div class="dosw" style="flex:1;position:relative;background:#000"></div>';const host=$('.dosw',b);let ci=null;
  (async()=>{if(!DOS_OK()){host.innerHTML='<p class="note" style="color:#ccc;padding:20px">DOS プログラムは Mado Server から開いた Mado OS で動きます。</p>';return}
-  try{if(!window.Dos){const l=document.createElement('link');l.rel='stylesheet';l.href=SJB+'jsdos/js-dos.css';document.head.append(l);await loadJS(SJB+'jsdos/js-dos.js')}
+  try{
    const dir=parent(arg),files=[];let prog=base(arg).toUpperCase();
    const dosName=n=>{const m=n.toUpperCase().match(/^([^.]*)(?:\.(.*))?$/);const b8=m[1].replace(/[^A-Z0-9_\-]/g,'').slice(0,8)||'FILE',e3=(m[2]||'').replace(/[^A-Z0-9]/g,'').slice(0,3);return e3?b8+'.'+e3:b8};
    let total=0;for(const[k,c]of Object.entries(get(dir).c)){if(c.t!=='f')continue;const fp=join(dir,k),bytes=fileBytes(fp);if(!bytes)continue;total+=bytes.length;if(total>60e6)break;const dn=dosName(k);if(fp===norm(arg))prog=dn;files.push({name:dn,data:bytes})}
    const conf=`[sdl]\nautolock=false\n[cpu]\ncycles=auto\n[autoexec]\nmount c .\nc:\n${prog}\n`;files.push({name:'.jsdos/dosbox.conf',data:new TextEncoder().encode(conf)});
    const url=URL.createObjectURL(zipStore(files));w.setTitle(base(arg)+' - DOSBox');
-   ci=Dos(host,{url,pathPrefix:SJB+'jsdos/emulators/',autoStart:true,kiosk:true,noCloud:true,theme:'dark'})}catch(e){host.innerHTML='';const p=document.createElement('p');p.className='note';p.style.cssText='color:#f88;padding:20px';p.textContent='起動できませんでした: '+e.message;host.append(p)}})();
+   const fr=document.createElement('iframe');fr.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;background:#000';fr.allow='fullscreen; autoplay; gamepad; pointer-lock';host.append(fr);
+   const d=fr.contentDocument;d.open();d.write(`<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="${SJB}jsdos/js-dos.css"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#d{width:100%;height:100%}</style></head><body><div id="d"></div><script src="${SJB}jsdos/js-dos.js"><\/script></body></html>`);d.close();
+   await new Promise((ok,ng)=>{const t0=Date.now(),iv=setInterval(()=>{if(fr.contentWindow.Dos){clearInterval(iv);ok()}else if(Date.now()-t0>20000){clearInterval(iv);ng(Error('js-dos を読み込めませんでした'))}},100)});
+   ci=fr.contentWindow.Dos(fr.contentDocument.getElementById('d'),{url,pathPrefix:SJB+'jsdos/emulators/',autoStart:true,kiosk:true,noCloud:true,theme:'dark'});w.el.addEventListener('pointerdown',()=>{try{fr.contentWindow.focus()}catch(e){}})}catch(e){host.innerHTML='';const p=document.createElement('p');p.className='note';p.style.cssText='color:#f88;padding:20px';p.textContent='起動できませんでした: '+e.message;host.append(p)}})();
  return{onClose:()=>{try{ci&&ci.stop&&ci.stop()}catch(e){}}}}},
 winexe:{name:'Windows アプリ',ic:IC.wine,w:1060,h:820,hidden:1,init(b,w,arg){w.setTitle(base(arg.path)+' - Boxedwine');
  b.innerHTML='<div style="flex:1;position:relative;background:#000"><iframe allow="autoplay; fullscreen; gamepad; pointer-lock; clipboard-write" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#000"></iframe><pre class="bwlog" hidden style="position:absolute;inset:0;margin:0;overflow:auto;background:rgba(12,12,12,.94);color:#ccc;font:12px/1.45 ui-monospace,monospace;padding:10px;user-select:text;white-space:pre-wrap"></pre></div><div class="stat" style="display:flex;gap:8px;align-items:center"><span class="bwl" style="flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">起動しています…</span><button class="btn" data-a="copy" hidden>ログをコピー</button><button class="btn" data-a="log">ログ</button></div>';
@@ -1282,6 +1398,25 @@ hta:{name:'HTML アプリケーション',ic:IC.wine,w:800,h:600,hidden:1,init(b
  const f=$('iframe',b);f.srcdoc=localHTML(h,parent(arg),{hta:1});
  const onm=e=>{if(e.source!==f.contentWindow||!e.data||!e.data.mado)return;if(e.data.mado==='hta-close')w.close();if(e.data.mado==='local'&&get(e.data.path))openPath(e.data.path)};addEventListener('message',onm);
  return{onClose:()=>removeEventListener('message',onm)}}},
+media:{name:'メディア プレーヤー',ic:sv('<rect x="3" y="5" width="26" height="22" rx="4" fill="#e8590c"/><path d="M13 11v10l9-5z" fill="#fff"/>'),w:640,h:420,init(b,w,arg){
+ b.innerHTML='<div class="mp" style="flex:1;display:grid;place-items:center;background:#111;color:#ddd;min-height:0"></div><div class="tool" style="border-top:1px solid var(--line);border-bottom:0"><button class="btn" data-a="open">'+IC.upload+'開く</button><span class="note mpn" style="flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></span></div>';
+ const box=$('.mp',b);let url=null;
+ const play=p=>{const k=mediaKind(p),bytes=fileBytes(p);if(!k||!bytes){box.innerHTML='<p class="note" style="color:#aaa">このファイルは再生できません</p>';return}
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([bytes],{type:MIME[ext(p)]||(k+'/'+ext(p))}));w.setTitle(base(p)+' - メディア プレーヤー');$('.mpn',b).textContent=madoToWin(p);
+  box.innerHTML=k==='audio'?`<div style="display:grid;gap:18px;justify-items:center;width:min(520px,90%)"><span style="font-size:72px">${IC.media||''}</span><b style="font-size:16px;text-align:center;word-break:break-all"></b><audio controls autoplay style="width:100%"></audio></div>`:'<video controls autoplay style="max-width:100%;max-height:100%"></video>';
+  const el=$(k,box);applyVol(el);el.onvolumechange=()=>{if(Math.abs(el.volume*100-CFG.vol)>1||el.muted!==!!CFG.mute){CFG.vol=Math.round(el.volume*100);CFG.mute=el.muted;saveVol()}};el.src=url;const t=$('b',box);if(t)t.textContent=base(p);el.play?.().catch(()=>{})};
+ $('[data-a=open]',b).onclick=async()=>{const[f]=await pickFiles('audio/*,video/*',false);if(f)play(await importFile('/Downloads',f))};
+ if(arg)play(arg);else box.innerHTML='<p class="note" style="color:#aaa">「開く」から音声や動画を選んでください</p>';
+ return{onArgs:p=>p&&play(p),onClose:()=>{const m=$('audio,video',box);if(m)m.pause();if(url)URL.revokeObjectURL(url)}}}},
+msgwin:{name:'メッセージ',ic:sv('<rect x="3" y="6" width="26" height="18" rx="4" fill="#2563eb"/><path d="M9 24l-2 5 7-5" fill="#2563eb"/><path d="M9 13h14M9 18h9" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'),w:420,h:440,hidden:1,init(b,w,m){w.setTitle(m.from+' からのメッセージ');
+ b.innerHTML='<div class="msgs" style="flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:light-dark(#f4f6fa,#16171c)"></div><form class="tool" style="border-top:1px solid var(--line);border-bottom:0;flex-wrap:nowrap"><input class="inp" style="flex:1" placeholder="返信を入力" autocomplete="off"><button class="btn pri">送信</button></form>';
+ const box=$('.msgs',b),inp=$('input',b);
+ w.addMsg=(x,mine)=>{const d=document.createElement('div');d.style.cssText=`max-width:85%;align-self:${mine?'flex-end':'flex-start'};background:${mine?'var(--acc)':'light-dark(#fff,#2a2b33)'};color:${mine?'#fff':'inherit'};padding:8px 12px;border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.08);white-space:pre-wrap;word-break:break-word;user-select:text;animation:fadeUp .2s both`;
+  const t=document.createElement('div');t.style.cssText='font-size:11px;opacity:.7;margin-top:2px';t.textContent=(mine?'自分':x.from)+' ・ '+new Date(x.at||Date.now()).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+  d.append(document.createTextNode(x.text),t);box.append(d);box.scrollTop=box.scrollHeight;if(!mine){w.el.animate?.([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:260})}};
+ w.addMsg(m,false);
+ $('form',b).onsubmit=async e=>{e.preventDefault();const t=inp.value.trim();if(!t)return;inp.value='';inp.disabled=true;try{await netSend(m.from,t);w.addMsg({text:t,at:Date.now()},true)}catch(er){inp.value=t;toast(er.message)}inp.disabled=false;inp.focus()};
+ setTimeout(()=>inp.focus(),100);return{onClose:()=>MSGW.delete(m.from.toLowerCase())}}},
 regedit:{name:'レジストリ エディター',ic:IC.settings,w:760,h:480,single:1,init(b,w){let sel=null;
  b.innerHTML='<div class="tool"><button class="btn" data-a="imp">.reg を読み込む</button><button class="btn" data-a="del">キーを削除</button><span style="flex:1"></span><span class="note">Mado OS の中だけのレジストリです</span></div><div class="ex"><nav style="width:280px"></nav><main style="display:block;padding:0"></main></div>';
  const nav=$('nav',b),main=$('main',b);
@@ -1322,7 +1457,7 @@ function verdict(i){
  return{c:'ok',t:'動く見込みが高い',d:'標準的な 32-bit の Win32 アプリです。ブラウザー版 Wine（Boxedwine）で動く可能性が高いです。'}}
 
 /* ---------- boot ---------- */
-applyCfg();renderDesk();renderBar();placeSbtn();updNet();
+applyCfg();renderDesk();renderBar();updNet();
 netStart(NET.user).catch(e=>toast('メッセージに接続できません: '+e.message));
 setTimeout(()=>{if(document.fullscreenEnabled&&!document.fullscreenElement){bootUI('','クリックして起動',false);bootAct=()=>{goFull();startDesktop()}}else startDesktop()},900);
 }
