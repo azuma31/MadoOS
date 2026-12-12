@@ -285,7 +285,8 @@ Object.assign(IC,{media:sv('<path d="M7 3h13l6 6v20H7z" fill="#fff" stroke="#9aa
  star:lc('M16 5l3.3 6.8 7.4 1-5.4 5.2 1.3 7.4L16 21.9 9.4 25.4l1.3-7.4L5.3 12.8l7.4-1z',1.8),starOn:sv('<path d="M16 5l3.3 6.8 7.4 1-5.4 5.2 1.3 7.4L16 21.9 9.4 25.4l1.3-7.4L5.3 12.8l7.4-1z" fill="currentColor"/>'),
  dots:sv('<circle cx="16" cy="8" r="2" fill="currentColor"/><circle cx="16" cy="16" r="2" fill="currentColor"/><circle cx="16" cy="24" r="2" fill="currentColor"/>'),
  lock:lc('M10 14v-3a6 6 0 0 1 12 0v3M8 14h16v12H8z'),warn:lc('M16 5l12 21H4zM16 13v6M16 22.5v.5'),search:lc('M14 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM20 20l7 7'),
- plus:lc('M16 7v18M7 16h18'),info:lc('M16 28a12 12 0 1 0 0-24 12 12 0 0 0 0 24zM16 15v7M16 10v.5'),clock:lc('M16 28a12 12 0 1 0 0-24 12 12 0 0 0 0 24zM16 9v7l5 3'),ext:lc('M18 6h8v8M26 6L15 17M22 19v7H6V10h7')});
+ plus:lc('M16 7v18M7 16h18'),info:lc('M16 28a12 12 0 1 0 0-24 12 12 0 0 0 0 24zM16 15v7M16 10v.5'),clock:lc('M16 28a12 12 0 1 0 0-24 12 12 0 0 0 0 24zM16 9v7l5 3'),ext:lc('M18 6h8v8M26 6L15 17M22 19v7H6V10h7'),
+ mdx:sv('<rect x="4" y="4" width="24" height="24" rx="7" fill="#6d4aff"/><path d="M10 21.5V11l6 6.2 6-6.2v10.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>')});
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const noMo=()=>os.classList.contains('nomo');
 const anim=(el,kf,o)=>{if(!noMo()&&el.animate)el.animate(kf,o)};
@@ -294,7 +295,7 @@ const anim=(el,kf,o)=>{if(!noMo()&&el.animate)el.animate(kf,o)};
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const dirNode=()=>({t:'d',c:{}});
 const defFS=()=>{const r=dirNode();for(const n of['Desktop','Documents','Downloads','Pictures'])r.c[n]=dirNode();
- r.c.Desktop.c['はじめに.txt']={t:'f',d:'Mado OS へようこそ！\n\n・デスクトップを右クリックでメニュー\n・ウィンドウのタイトルバーをドラッグで移動、画面端に寄せるとスナップ\n・タイトルバーをダブルクリックで最大化\n・「Windowsアプリ実行」に .exe を入れると中身を解析します\n',m:Date.now()};
+ r.c.Desktop.c['はじめに.txt']={t:'f',d:'Mado OS へようこそ！\n\n・デスクトップを右クリックでメニュー\n・ウィンドウのタイトルバーをドラッグで移動、画面端に寄せるとスナップ\n・タイトルバーをダブルクリックで最大化\n・.mdx ファイルで自分のアプリを作れます（「アプリ」フォルダーの「MDX の作り方.txt」）\n',m:Date.now()};
  r.c.Documents.c['メモ.txt']={t:'f',d:'',m:Date.now()};return r};
 let FS=LS.get('mado.fs',null)||defFS();
 const MEM=new Map(); // path -> ArrayBuffer (session-only binaries)
@@ -312,7 +313,7 @@ function rm(p){const d=get(parent(p));if(!d)return;delete d.c[base(p)];for(const
 function ren(p,nn){const d=get(parent(p));if(!nn||nn.includes('/')||d.c[nn])return false;d.c[nn]=d.c[base(p)];delete d.c[base(p)];const np=join(parent(p),nn);if(MEM.has(norm(p))){MEM.set(np,MEM.get(norm(p)));MEM.delete(norm(p))}saveFS();emit();return true}
 function writeText(p,txt){const n=get(p);if(n&&n.t==='f'){n.d=txt;n.m=Date.now();saveFS();emit();return p}return mk(parent(p),base(p),{t:'f',d:txt,m:Date.now()})}
 const ext=n=>(n.match(/\.([^.]+)$/)||[])[1]?.toLowerCase()||'';
-function iconFor(name,node){if(node.t==='d')return IC.folder;const e=ext(name);const k=typeof kindOf==='function'?kindOf(name):null;if(k==='batch'||k==='wsh'||k==='vbs'||k==='ps')return IC.script;if(k==='reg')return IC.settings;if(k==='lnk')return IC.shortcut;if(k==='url'||k==='html')return IC.browser;if(k==='hta')return IC.wine;if(k==='zip')return IC.zip;if(['html','htm'].includes(e))return IC.browser;if(['txt','md','log','ini','json','js','css','bat','csv'].includes(e))return IC.txt;if(['png','jpg','jpeg','gif','webp','bmp'].includes(e))return IC.img;if(typeof mediaKind==='function'&&mediaKind(name))return IC.media;if(['exe','dll','com','msi'].includes(e))return IC.exe;return IC.file}
+function iconFor(name,node){if(node.t==='d')return IC.folder;const e=ext(name);if(e==='mdx')return typeof mdxParse==='function'?mdxIc(mdxParse(node.d).meta,null):IC.mdx;const k=typeof kindOf==='function'?kindOf(name):null;if(k==='batch'||k==='wsh'||k==='vbs'||k==='ps')return IC.script;if(k==='reg')return IC.settings;if(k==='lnk')return IC.shortcut;if(k==='url'||k==='html')return IC.browser;if(k==='hta')return IC.wine;if(k==='zip')return IC.zip;if(['html','htm'].includes(e))return IC.browser;if(['txt','md','log','ini','json','js','css','bat','csv'].includes(e))return IC.txt;if(['png','jpg','jpeg','gif','webp','bmp'].includes(e))return IC.img;if(typeof mediaKind==='function'&&mediaKind(name))return IC.media;if(['exe','dll','com','msi'].includes(e))return IC.exe;return IC.file}
 const listeners=new Set();const emit=()=>listeners.forEach(f=>{try{f()}catch(e){}});
 const sizeOf=n=>n.t==='d'?Object.values(n.c).reduce((a,c)=>a+sizeOf(c),0):(n.sz||(n.d||'').length);
 const fmtB=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(1)+' MB';
@@ -329,7 +330,7 @@ const HILLS=`url('data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://ww
 const ACCS=['#2563eb','#0f9d8a','#7c3aed','#db2777','#ea580c','#16a34a','#64748b'];
 let CFG=Object.assign({theme:'auto',acc:ACCS[0],wall:0,motion:'on',vol:70,mute:false,sysSnd:true},LS.get('mado.cfg',{}));
 const appName=k=>(CFG.names&&CFG.names[k])||APPS[k]?.name||k;
-function applyCfg(){os.classList.toggle('nomo',CFG.motion==='off'||(CFG.motion==='auto'&&matchMedia('(prefers-reduced-motion: reduce)').matches));os.style.colorScheme=CFG.theme==='auto'?'':CFG.theme;os.style.setProperty('--acc',CFG.acc);$('#wall').style.backgroundImage=(CFG.wall===0||CFG.wall===3?HILLS+',':'')+WALLS[CFG.wall];LS.set('mado.cfg',CFG)}
+function applyCfg(){os.classList.toggle('nomo',CFG.motion==='off'||(CFG.motion==='auto'&&matchMedia('(prefers-reduced-motion: reduce)').matches));os.style.colorScheme=CFG.theme==='auto'?'':CFG.theme;os.style.setProperty('--acc',CFG.acc);$('#wall').style.backgroundImage=(CFG.wall===0||CFG.wall===3?HILLS+',':'')+WALLS[CFG.wall];LS.set('mado.cfg',CFG);try{mdxEmit('theme',mdxTheme())}catch(e){}}
 
 /* ---------- UI helpers ---------- */
 function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;$('#toasts').append(t);setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),260)},3800)}
@@ -366,7 +367,7 @@ function openApp(key,args){if(APPS[key]?.redirect)return openApp(...APPS[key].re
  el.addEventListener('animationend',e=>{if(e.target===el&&!el.classList.contains('closing'))el.style.animation='none'},{once:true});
  if(innerWidth<640)maximize(w,true);
  el.addEventListener('pointerdown',()=>focus(w),true);
- $('.mn',el).onclick=()=>minimize(w);$('.mx',el).onclick=()=>maximize(w,!w.max);$('.x',el).onclick=()=>closeWin(w);
+ $('.mn',el).onclick=()=>minimize(w);$('.mx',el).onclick=()=>maximize(w,!w.max);$('.x',el).onclick=()=>{if(w.beforeClose&&!w._closing){w._closing=1;w.beforeClose().then(ok=>{w._closing=0;if(ok)closeWin(w)})}else if(!w._closing)closeWin(w)};
  $('.tb',el).ondblclick=e=>{if(!e.target.closest('button'))maximize(w,!w.max)};
  dragTitle(w);el.querySelectorAll('.rz').forEach(h=>resizer(w,h));
  try{const r=A.init(w.body,w,args)||{};Object.assign(w,r)}catch(e){w.body.textContent='起動エラー: '+e.message}
@@ -419,8 +420,8 @@ $('#tasks').oncontextmenu=e=>{e.preventDefault();const b=e.target.closest('.tbi'
 const sbtn=$('#sbtn');sbtn.innerHTML=IC.start;
 function toggleStart(on){const s=$('#start');on=on??!s.classList.contains('open');s.classList.toggle('open',on);sbtn.classList.toggle('on',on);if(on){$('#sq').value='';renderStart();setTimeout(()=>$('#sq').focus(),50)}}
 sbtn.onclick=()=>toggleStart();
-function renderStart(){const q=$('#sq').value.trim().toLowerCase();let html=Object.entries(APPS).filter(([k,a])=>!a.hidden&&(!q||appName(k).toLowerCase().includes(q)||a.name.toLowerCase().includes(q)||k.includes(q))).map(([k,a],i)=>`<button class="sa" style="--i:${i}" data-k="${k}"><span class="ic">${a.ic}</span>${esc(appName(k))}</button>`).join('');
- if(q){const hits=[];(function walk(n,p){for(const[nm,c]of Object.entries(n.c)){const cp=p+'/'+nm;if(nm.toLowerCase().includes(q))hits.push([cp,nm,c]);if(c.t==='d'&&hits.length<30)walk(c,cp)}})(FS,'');html+=hits.slice(0,12).map(([p,nm,c])=>`<button class="sa" data-p="${esc(p)}"><span class="ic">${iconFor(nm,c)}</span>${esc(nm)}</button>`).join('')}
+function renderStart(){const q=$('#sq').value.trim().toLowerCase();let html=Object.entries(APPS).filter(([k,a])=>!a.hidden&&(!q||appName(k).toLowerCase().includes(q)||a.name.toLowerCase().includes(q)||k.includes(q))).map(([k,a],i)=>`<button class="sa" style="--i:${i}" data-k="${k}"><span class="ic">${a.ic}</span>${esc(appName(k))}</button>`).join('');html+=mdxStart(q);
+ if(q){const hits=[];(function walk(n,p){for(const[nm,c]of Object.entries(n.c)){const cp=p+'/'+nm;if(nm.toLowerCase().includes(q)&&!(p==='/Apps'&&/\.mdx$/i.test(nm)))hits.push([cp,nm,c]);if(c.t==='d'&&hits.length<30)walk(c,cp)}})(FS,'');html+=hits.slice(0,12).map(([p,nm,c])=>`<button class="sa" data-p="${esc(p)}"><span class="ic">${iconFor(nm,c)}</span>${esc(nm)}</button>`).join('')}
  $('#sapps').innerHTML=html||'<p class="note" style="grid-column:1/-1;padding:20px">見つかりませんでした</p>'}
 $('#sq').oninput=renderStart;$('#sq').onkeydown=e=>{if(e.key==='Enter'){$('#sapps .sa')?.click()}if(e.key==='Escape')toggleStart(false)};
 $('#sapps').oncontextmenu=e=>{const b=e.target.closest('.sa[data-k]');if(!b)return;e.preventDefault();menu(e.clientX,e.clientY,appMenu(b.dataset.k))};
@@ -434,7 +435,7 @@ function showBoot(){bootEl.style.display='grid';bootEl.offsetWidth;bootEl.style.
 function hideBoot(){bootEl.style.opacity=0;setTimeout(()=>{bootEl.style.display='none';bootEl.classList.remove('off')},500)}
 function goFull(){const d=document.documentElement;try{if(document.fullscreenEnabled&&!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{})}catch(e){}}
 function exitFull(){try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
-function startDesktop(){hideBoot();sysSound('start');deskFirst=true;renderDesk();setTimeout(()=>deskFirst=false,2500)}
+function startDesktop(){hideBoot();sysSound('start');deskFirst=true;renderDesk();setTimeout(()=>deskFirst=false,2500);try{mdxStartup()}catch(e){}}
 $('.bbtn',bootEl).addEventListener('click',e=>{e.stopPropagation();const f=bootAct;if(!f)return;bootAct=null;f()});
 addEventListener('keydown',e=>{if(bootAct&&bootEl.style.display!=='none'&&document.activeElement===$('.bbtn',bootEl)&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const f=bootAct;bootAct=null;f()}});
 function reboot(){toggleStart(false);[...WM.wins.values()].forEach(closeWin);showBoot();bootUI('再起動しています…',null,true);setTimeout(startDesktop,1400)}
@@ -523,9 +524,9 @@ desk.oncontextmenu=e=>{e.preventDefault();const i=e.target.closest('.di');
  if(i)return menu(e.clientX,e.clientY,appMenu(i.dataset.k));
  menu(e.clientX,e.clientY,[{t:'新しいフォルダー',ic:IC.folder,f:async()=>{const n=await ask('フォルダー名','新しいフォルダー','作成');if(n)mk('/Desktop',n,dirNode())}},{t:'新しいテキスト ドキュメント',ic:IC.txt,f:async()=>{const n=await ask('ファイル名','新しいテキスト ドキュメント.txt','作成');if(n)mk('/Desktop',n,{t:'f',d:'',m:Date.now()})}},{t:'ファイルを取り込む…',ic:IC.upload,f:async()=>{for(const f of await pickFiles())await importFile('/Desktop',f)}},'-',{t:'個人用設定',ic:IC.settings,f:()=>openApp('settings','look')},{t:'ターミナルで開く',ic:IC.term,f:()=>openApp('term','/Desktop')}])};
 desk.ondragover=e=>e.preventDefault();desk.ondrop=async e=>{e.preventDefault();for(const f of e.dataTransfer.files)await importFile('/Desktop',f)};
-function fileMenu(x,y,p,after){const n=get(p);menu(x,y,[{t:'開く',ic:iconFor(base(p),n),f:()=>openPath(p)},...(n.t==='f'?[{t:'メモ帳で開く',ic:IC.notepad,f:()=>openApp('notepad',p)}]:[]),'-',{t:'名前の変更',ic:IC.txt,f:async()=>{const v=await ask('新しい名前',base(p),'変更');if(v&&!ren(p,v))toast('その名前は使えません')}},{t:'削除',ic:IC.x,f:async()=>{if(await confirmDlg(`「${base(p)}」を削除しますか？`,'削除'))rm(p)}},'-',{t:'プロパティ',ic:IC.settings,f:()=>toast(`${base(p)} — ${n.t==='d'?'フォルダー':'ファイル'}、${fmtB(sizeOf(n))}${n.m?'、更新 '+new Date(n.m).toLocaleString('ja-JP'):''}`)}])}
+function fileMenu(x,y,p,after){const n=get(p);menu(x,y,[{t:'開く',ic:iconFor(base(p),n),f:()=>openPath(p)},...(n.t==='f'?[{t:ext(p)==='mdx'?'メモ帳で編集':'メモ帳で開く',ic:IC.notepad,f:()=>openApp('notepad',p)}]:[]),...(ext(p)==='mdx'&&norm(parent(p))!=='/Apps'?[{t:'スタートメニューに追加',ic:IC.mdx,f:()=>{mkdirp('/Apps');const q=join('/Apps',base(p));if(get(q))return toast('同じ名前のアプリがスタートメニューにあります');writeText(q,scriptText(p)||'');toast('スタートメニューに追加しました')}}]:[]),...(n.t==='f'?mdxFileItems(p):[]),'-',{t:'名前の変更',ic:IC.txt,f:async()=>{const v=await ask('新しい名前',base(p),'変更');if(v&&!ren(p,v))toast('その名前は使えません')}},{t:'削除',ic:IC.x,f:async()=>{if(await confirmDlg(`「${base(p)}」を削除しますか？`,'削除'))rm(p)}},'-',{t:'プロパティ',ic:IC.settings,f:()=>toast(`${base(p)} — ${n.t==='d'?'フォルダー':'ファイル'}、${fmtB(sizeOf(n))}${n.m?'、更新 '+new Date(n.m).toLocaleString('ja-JP'):''}`)}])}
 
-function openPath(p){const n=get(p);if(!n)return toast('見つかりません: '+p);if(n.t==='d')return openApp('explorer',p);const e=ext(p);
+function openPath(p){const n=get(p);if(!n)return toast('見つかりません: '+p);if(n.t==='d')return openApp('explorer',p);const e=ext(p);if(e==='mdx')return openMdx(p);{const ap=CFG.assoc&&CFG.assoc[e];if(ap&&get(ap)?.t==='f')return openMdx(ap,{args:[norm(p)],grant:[norm(p)]})}
  const wk=kindOf(p);if(wk==='pe')return openPE(p);if(wk)return runWin(p);if(mediaKind(p))return openApp('media',p);if(['png','jpg','jpeg','gif','webp','bmp'].includes(e))return openApp('photos',p);
  if(n.bin)return toast('このファイルを開けるアプリがありません');openApp('notepad',p)}
 
@@ -545,15 +546,19 @@ async function netStart(name){netStop();await loadPeer();return new Promise((ok,
  p.on('connection',c=>c.on('data',d=>recv(c,d)));
  p.on('disconnected',()=>{if(NET.peer!==p)return;NET.ready=false;updNet();setTimeout(()=>{if(NET.peer===p&&!p.destroyed)try{p.reconnect()}catch(e){}},3000)});
  setTimeout(()=>fail('接続がタイムアウトしました'),15000)})}
-function recv(c,d){if(!d||d.type!=='msg')return;const real=unpid(c.peer),m={from:typeof d.from==='string'&&d.from.toLowerCase()===real?d.from:real,text:String(d.text||'').slice(0,2000),at:Date.now()};
+function recv(c,d){if(d&&d.type==='app'&&typeof d.app==='string'){const real=unpid(c.peer),from=typeof d.from==='string'&&d.from.toLowerCase()===real?d.from:real;try{c.send({type:'ack',id:d.id})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},1500);
+  const m={from,data:d.data,at:Date.now()};let n=0;for(const a of MDXRUN)if(a.name===d.app){a.emit('message',m);n++}
+  if(!n){const ap=mdxFind(join('/Apps',d.app),d.app);if(ap){const q=MDX_PENDING.get(d.app)||[];q.push(m);MDX_PENDING.set(d.app,q);openMdx(ap)}else toast(`${from} から「${d.app}」あてのデータが届きましたが、そのアプリがありません`)}return}
+ if(!d||d.type!=='msg')return;const real=unpid(c.peer),m={from:typeof d.from==='string'&&d.from.toLowerCase()===real?d.from:real,text:String(d.text||'').slice(0,2000),at:Date.now()};
  try{c.send({type:'ack',id:d.id})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},1500);
  sysSound('msg');openMsg(m);netLog(`[受信 ${new Date(m.at).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})}] ${m.from}: ${m.text}`,'#7fd4a0')}
-function netSend(to,text){return new Promise((ok,ng)=>{if(!NET.ready)return ng(Error('通信の準備ができていません。少し待ってからもう一度送ってください'));
+function netSend(to,text){return netSendRaw(to,{type:'msg',text})}
+function netSendRaw(to,payload){return new Promise((ok,ng)=>{if(!NET.ready)return ng(Error('通信の準備ができていません。少し待ってからもう一度送ってください'));
  if(to.toLowerCase()===NET.user.toLowerCase())return ng(Error('このPC自身には送れません'));
  const id=Math.random().toString(36).slice(2),target=pid(to),c=NET.peer.connect(target,{reliable:true});let fin=false;
  const end=e=>{if(fin)return;fin=true;clearTimeout(tm);NET.peer?.off('error',pe);setTimeout(()=>{try{c.close()}catch(x){}},300);e?ng(e):ok()};
  const pe=e=>{if(e.type==='peer-unavailable'&&String(e.message).includes(target))end(Error(`「${to}」は今オフラインです`))};NET.peer.on('error',pe);
- c.on('open',()=>c.send({type:'msg',id,text,from:NET.user}));c.on('data',d=>{if(d&&d.type==='ack'&&d.id===id)end()});c.on('error',e=>end(e));
+ c.on('open',()=>c.send({...payload,id,from:NET.user}));c.on('data',d=>{if(d&&d.type==='ack'&&d.id===id)end()});c.on('error',e=>end(e));
  const tm=setTimeout(()=>end(Error(`「${to}」に届きませんでした（オフラインかもしれません）`)),10000)})}
 const MSGW=new Map();
 function openMsg(m){const k=m.from.toLowerCase();const w=MSGW.get(k);if(w&&WM.wins.has(w.id)){w.addMsg(m,false);if(w.min)restore(w);focus(w);return}const nw=openApp('msgwin',m);if(nw)MSGW.set(k,nw)}
@@ -764,7 +769,7 @@ async function runBatch(con,path,args=[]){
     const re=new RegExp('%%?'+v,'g');for(const it of items){await body(bodyT.replace(re,it),fa)}return}
    if(cmd==='goto'){const l=rest.trim().replace(/^:/,'').toLowerCase();throw{goto:l}}
    if(cmd==='call'){const r=rest.trim();if(r.startsWith(':')){const[l,...ca]=r.slice(1).match(/"[^"]*"|\S+/g);await runFrom((labels[l.toLowerCase()]??-2)+1,ca);return}
-    const[f,...ca]=r.match(/"[^"]*"|\S+/g)||[];const fp=winPath(f,con.cwd);if(get(fp)){await runBatch(con,fp,ca);return}throw Error('ファイルが見つかりません: '+f)}
+    const[f,...ca]=r.match(/"[^"]*"|\S+/g)||[];const fp=winPath(f,con.cwd);const mx=mdxFind(fp,f);if(mx){await runMdxFromTerm(mx,ca.map(x=>x.replace(/^"|"$/g,'')),con);return}if(get(fp)){await runBatch(con,fp,ca);return}throw Error('ファイルが見つかりません: '+f)}
    if(cmd==='exit'){const m=rest.match(/(\/b)?\s*(\d+)?/i);errl(m[2]||0);throw{exit:true,b:!!m[1]}}
    if(cmd==='timeout'){const n=+(rest.match(/\/t\s+(-?\d+)/i)||[])[1]||0;if(n<0){con.print('続行するには何かキーを押してください . . .');await con.key();return}if(!/>\s*nul/i.test(raw))con.print(`${n} 秒待っています。`);await con.wait(n*1000);return}
    if(cmd==='ping'){const n=+(rest.match(/-n\s+(\d+)/i)||[])[1]||4;await con.wait(Math.max(0,n-1)*1000);return}
@@ -786,6 +791,7 @@ async function runBatch(con,path,args=[]){
    // 別のスクリプトやアプリを名前で実行
    const toks=s.match(/"[^"]*"|\S+/g)||[];const fp=winPath(toks[0],con.cwd);
    for(const cand of[fp,fp+'.bat',fp+'.cmd'])if(get(cand)?.t==='f'&&kindOf(cand)==='batch'){await runBatch(con,cand,toks.slice(1));return}
+   {const mx=mdxFind(fp,toks[0]);if(mx){await runMdxFromTerm(mx,toks.slice(1).map(x=>x.replace(/^"|"$/g,'')),con);return}}
    if(get(fp)?.t==='f'){openPath(fp);return}
    errl(9009);out(`'${cmd0}' は、内部コマンドまたは外部コマンド、\n操作可能なプログラムまたはバッチ ファイルとして認識されていません。`)
   }finally{if(redir){const t=redir.buf.join('\r\n')+(redir.buf.length?'\r\n':'');const prev=redir.app?(scriptText(redir.file)||''):'';writeText(redir.file,prev+t)}}}
@@ -1044,6 +1050,447 @@ const mediaKind=p=>{const e=ext(p);return['mp3','wav','ogg','oga','m4a','aac','f
 function openPE(p){const b=fileBytes(p);if(b&&isDosBinary(b,p))return openApp('dos',p);
  toast(b?'Windows のプログラム（.exe・.msi など）は Mado OS では実行できません':'このファイルの中身は残っていません。もう一度取り込んでください')}
 
+/* ---------- Mado アプリ（.mdx） ----------
+ * 1つのテキスト ファイルに「アプリの情報」と HTML/JS を書くと、Mado OS のアプリとして動く。
+ * アプリは OS から切り離された枠（sandbox）の中で動き、mado.* の API を通してだけ OS とやりとりする。 */
+function mdxParse(txt){txt=String(txt||'');const m=txt.match(/^﻿?\s*<[!]--\s*mdx\b([\s\S]*?)-->/i);const meta={};
+ if(m)m[1].split(/\r?\n/).forEach(l=>{const x=l.match(/^\s*([a-zA-Z]+)\s*[:：]\s*(.+?)\s*$/);if(x)meta[x[1].toLowerCase()]=x[2]});
+ let body=m?txt.slice(m[0].length):txt;if(!/<(html|head|body)[\s>]/i.test(body))body='<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>'+body+'</body></html>';return{meta,body}}
+function mdxIc(meta,dir){const i=meta&&meta.icon;if(!i)return IC.mdx;
+ if(/\.(png|jpe?g|gif|webp|svg|ico|bmp)$/i.test(i)&&dir){const u=localBlobURL(relPath(i,dir));if(u)return `<img src="${esc(u)}" alt="" style="width:1em;height:1em;object-fit:contain;vertical-align:middle">`;return IC.mdx}
+ return `<span style="display:inline-grid;place-items:center;width:1em;height:1em;line-height:1">${esc([...i].slice(0,2).join(''))}</span>`}
+const mdxName=(p,meta)=>(meta&&meta.name)||base(p).replace(/\.mdx$/i,'');
+function mkdirp(p){p=norm(p);let cur='/';for(const s of parts(p)){const n=join(cur,s),x=get(n);if(!x)mk(cur,s,dirNode());else if(x.t!=='d')throw Error(`「${n}」はファイルなので、フォルダーにできません`);cur=n}return p}
+function alertDlg(title,ok='OK'){return new Promise(res=>{const m=$('#modal');m.innerHTML=`<div class="dlg"><h4 style="white-space:pre-wrap">${esc(title)}</h4><div class="row"><button class="btn pri" data-o>${esc(ok)}</button></div></div>`;m.style.display='grid';$('[data-o]',m).onclick=()=>{m.style.display='none';m.innerHTML='';res()};$('[data-o]',m).focus()})}
+const MDXK=new Map();
+function mdxFind(fp,name){for(const c of[fp,fp+'.mdx','/Apps/'+String(name||'').replace(/^"|"$/g,'')+'.mdx'])if(get(c)?.t==='f'&&ext(c)==='mdx')return norm(c);return null}
+function termArgs(s){const out=[];let cur='',q=false,has=false;for(const c of String(s)){if(c==='"'){q=!q;has=true;continue}if(!q&&/\s/.test(c)){if(cur||has)out.push(cur);cur='';has=false;continue}cur+=c}if(cur||has)out.push(cur);return out}
+// ターミナルから .mdx を起動（引数つき）。window: no のアプリは画面を出さずに動き、mado.exit() まで待つ
+function runMdxFromTerm(p,args,con){const src=scriptText(p);if(src==null){con.print('このアプリを読み込めません','#f88');return}
+ const headless=/^(no|false|0|いいえ)$/i.test(mdxParse(src).meta.window||'');const term={print:(t,c)=>con.print(t,c)};
+ if(!headless){openMdx(p,{args,term});return}
+ return new Promise(res=>{let done=false,app=null;const fin=c=>{if(done)return;done=true;clearInterval(iv);con.env.errorlevel=String(c==null?0:c|0);res()};
+  app=openMdx(p,{args,term,onExit:fin});const iv=setInterval(()=>{if(!con.alive()){app&&app.close();fin(130)}},100)})}
+function openMdx(p,opts={}){p=norm(p);const src=scriptText(p);if(src==null)return toast('このアプリを読み込めません');
+ const {meta,body}=mdxParse(src),name=mdxName(p,meta);
+ if(/^(no|false|0|いいえ)$/i.test(meta.window||'')){const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0;width:10px;height:10px;overflow:hidden;visibility:hidden';document.body.append(host);
+  const w={headless:true,max:false,setTitle(){},close(){if(w.closed)return;w.closed=true;try{w.onClose&&w.onClose()}catch(e){}host.remove()}};Object.assign(w,mdxRun(host,w,p,name,body,opts)||{});return w}if(!MDXK.has(p))MDXK.set(p,'mdx'+(MDXK.size+1));const k=MDXK.get(p);
+ const sz=v=>Math.max(160,Math.min(+v||0,4000));
+ APPS[k]={name,ic:mdxIc(meta,parent(p)),hidden:1,mdx:p,single:/^(1|yes|true|はい)$/i.test(meta.single||''),w:meta.width?sz(meta.width):640,h:meta.height?sz(meta.height)+36:440,
+  init:(b,w)=>mdxRun(b,w,p,name,body,opts)};
+ return openApp(k)}
+const MDXRUN=new Set(),MDX_PENDING=new Map();   // 動いている Mado アプリ
+const mdxTheme=()=>({dark:CFG.theme==='dark'||(CFG.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches),accent:CFG.acc});
+function mdxEmit(ev,data,filter){for(const a of MDXRUN)if(!filter||filter(a))a.emit(ev,data)}
+// ファイルを選ぶ・保存先を選ぶダイアログ（Mado OS の中のファイル）
+function pickDlg({mode='open',multiple=false,exts=[],name='',title}={}){return new Promise(res=>{
+ exts=(exts||[]).map(x=>String(x).replace(/^\./,'').toLowerCase()).filter(Boolean);
+ let cur=LS.get('mado.pick.dir','/Documents');if(get(cur)?.t!=='d')cur='/Documents';if(get(cur)?.t!=='d')cur='/';const sel=new Set();const m=$('#modal');m.style.display='grid';
+ const done=v=>{m.style.display='none';m.innerHTML='';removeEventListener('keydown',kd,true);LS.set('mado.pick.dir',cur);res(v)};
+ const kd=e=>{if(e.key==='Escape'){e.stopPropagation();done(null)}};addEventListener('keydown',kd,true);
+ const okExt=n=>!exts.length||exts.includes(ext(n));
+ const finish=()=>{if(mode==='folder')return done(cur);
+  if(mode==='save'){const n=($('[data-nm]',m)?.value||'').trim();if(!n||/[\/\\]/.test(n))return toast('ファイル名を入れてください');return done(join(cur,n))}
+  if(!sel.size)return toast('ファイルを選んでください');const ps=[...sel].map(n=>join(cur,n));done(multiple?ps:ps[0])};
+ const draw=()=>{const d=get(cur);const items=Object.entries(d.c).filter(([n,c])=>c.t==='d'||(mode!=='folder'&&okExt(n))).sort(([a,x],[b,y])=>(y.t==='d')-(x.t==='d')||a.localeCompare(b,'ja'));
+  const nm=$('[data-nm]',m)?.value??name;
+  m.innerHTML=`<div class="dlg" style="width:min(560px,94vw)"><h4>${esc(title||(mode==='save'?'名前を付けて保存':mode==='folder'?'フォルダーを選ぶ':'ファイルを開く'))}</h4>
+  <div style="display:flex;gap:6px;align-items:center;margin:8px 0"><button type="button" class="btn out" data-up ${cur==='/'?'disabled':''} title="上へ">↑</button><span class="note" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(madoToWin(cur))}</span>${exts.length?`<span class="note">${esc(exts.map(x=>'.'+x).join(' '))}</span>`:''}</div>
+  <div style="height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px">${items.map(([n,c])=>`<button type="button" data-n="${esc(n)}" data-d="${c.t==='d'?1:''}" style="display:flex;gap:10px;align-items:center;width:100%;padding:6px 8px;border:0;border-radius:6px;background:${sel.has(n)?'color-mix(in srgb,var(--acc) 20%,transparent)':'transparent'};color:inherit;font:inherit;text-align:left"><span style="font-size:18px;display:inline-grid">${iconFor(n,c)}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(n)}</span></button>`).join('')||'<p class="note" style="padding:12px">この中には選べるものがありません</p>'}</div>
+  ${mode==='save'?`<input class="inp" data-nm value="${esc(nm)}" placeholder="ファイル名" style="width:100%;margin-top:10px">`:''}
+  <div class="row"><button type="button" class="btn out" data-c>キャンセル</button><button type="button" class="btn pri" data-o>${mode==='save'?'保存':mode==='folder'?'このフォルダーにする':'開く'}</button></div></div>`;
+  $('[data-c]',m).onclick=()=>done(null);$('[data-o]',m).onclick=finish;$('[data-up]',m).onclick=()=>{cur=parent(cur);sel.clear();draw()};
+  m.querySelectorAll('[data-n]').forEach(b=>{const n=b.dataset.n;
+   b.onclick=e=>{if(b.dataset.d){cur=join(cur,n);sel.clear();draw();return}if(mode==='save'){$('[data-nm]',m).value=n;return}if(!multiple||!(e.ctrlKey||e.metaKey||e.shiftKey))sel.clear();sel.has(n)?sel.delete(n):sel.add(n);draw()};
+   b.ondblclick=()=>{if(!b.dataset.d&&mode!=='save'){sel.clear();sel.add(n);finish()}else if(!b.dataset.d&&mode==='save'){$('[data-nm]',m).value=n;finish()}}});
+  const ni=$('[data-nm]',m);if(ni){ni.onkeydown=e=>{if(e.key==='Enter')finish()};setTimeout(()=>{ni.focus();const dot=ni.value.lastIndexOf('.');ni.setSelectionRange(0,dot>0?dot:ni.value.length)},20)}};
+ draw()})}
+// プロキシ（Mado Server / P2P ブリッジ）経由で外のサイトからデータを取る
+let MDX_BC=null;
+async function mdxFetch(url,o){o=o&&typeof o==='object'?o:{};url=String(url||'');if(!/^https?:\/\//i.test(url))throw Error('http:// か https:// で始まる URL を指定してください');
+ const init={method:String(o.method||'GET').toUpperCase(),headers:o.headers&&typeof o.headers==='object'?o.headers:{}};
+ if(o.body!=null&&!/^(GET|HEAD)$/.test(init.method))init.body=o.body instanceof Uint8Array||o.body instanceof ArrayBuffer?o.body:typeof o.body==='object'?JSON.stringify(o.body):String(o.body);
+ let r;if(SJON){await sjReady();const bc=MDX_BC||(MDX_BC=new BareMux.BareClient(SJB+'baremux/worker.js'));for(let i=0;;i++){try{r=await bc.fetch(url,init);break}catch(e){if(i<40&&/wasm|not loaded|not ready|transport/i.test(String(e&&e.message||e))){await new Promise(z=>setTimeout(z,250));continue}throw e}}}else{try{r=await fetch(url,init)}catch(e){throw Error('取得できませんでした。Mado Server か P2P ブリッジ経由で開くと、ほとんどのサイトから取れます')}}
+ const h={};r.headers.forEach((v,k)=>{h[k]=v});const as=o.as||'text';let body;
+ if(as==='bytes')body=new Uint8Array(await r.arrayBuffer());else{const t=await r.text();if(as==='json'){try{body=JSON.parse(t)}catch(e){throw Error('JSON として読めませんでした')}}else body=t}
+ return{ok:r.ok,status:r.status,statusText:r.statusText||'',url:r.finalURL||r.url||url,headers:h,body}}
+// 小さいファイルは中身ごと保存（再起動後も残る）。大きいものはこのセッションの間だけ
+function writeBytes(p,bytes,mime){p=norm(p);const u8=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes||[]);const old=get(p);if(old&&old.t==='d')throw Error('フォルダーには書き込めません');
+ const node={t:'f',m:Date.now(),sz:u8.length};if(u8.length<1.5e6){let b='';for(let i=0;i<u8.length;i+=32768)b+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));node.d=`data:${mime||MIME[ext(p)]||'application/octet-stream'};base64,`+btoa(b);node.bin=0}else node.bin=1;
+ if(old)rm(p);const q=mk(parent(p),base(p),node);MEM.set(q,u8.slice().buffer);return q}
+// 自動起動・関連付け
+function mdxFileItems(p){p=norm(p);const e=ext(p),out=[];
+ if(e==='mdx'){const on=(CFG.startup||[]).includes(p);out.push({t:on?'スタートアップから外す':'スタートアップに登録（起動時に開く）',ic:IC.power,f:()=>{CFG.startup=(CFG.startup||[]).filter(x=>x!==p);if(!on)CFG.startup.push(p);applyCfg();toast(on?'スタートアップから外しました':'起動時に開くようにしました')}});return out}
+ const apps=mdxAppsFor(e).slice(0,3);for(const[ap,m]of apps){const nm=mdxName(ap,m);out.push({t:`「${nm}」で開く`,ic:mdxIc(m,'/Apps'),f:()=>openMdx(ap,{args:[p],grant:[p]})});
+  if((CFG.assoc||{})[e]!==ap)out.push({t:`.${e} をいつも「${nm}」で開く`,ic:mdxIc(m,'/Apps'),f:()=>{(CFG.assoc||(CFG.assoc={}))[e]=ap;applyCfg();toast(`.${e} は「${nm}」で開くようにしました`)}})}
+ if(CFG.assoc&&CFG.assoc[e])out.push({t:`.${e} の開き方を元に戻す`,ic:IC.reload,f:()=>{delete CFG.assoc[e];applyCfg();toast('元に戻しました')}});return out}
+function mdxStartup(){for(const p of CFG.startup||[])if(get(p)?.t==='f')setTimeout(()=>openMdx(p),600)}
+function mdxAppsFor(e){const ap=get('/Apps');if(!ap||ap.t!=='d')return[];return Object.entries(ap.c).filter(([n,c])=>c.t==='f'&&/\.mdx$/i.test(n)).map(([n,c])=>[join('/Apps',n),mdxParse(c.d).meta]).filter(([,m])=>(m.files||'').split(/[\s,、]+/).map(x=>x.replace(/^\./,'').toLowerCase()).includes(e))}
+const MDX_API_JS=`(function(){var seq=0,wait={},lis={},theme=__THEME__;
+function call(fn,a,tr){return new Promise(function(ok,ng){var id=++seq;wait[id]=[ok,ng];parent.postMessage({mdx:1,id:id,fn:fn,args:a||[]},'*',tr||[])})}
+function fire(ev,data){(lis[ev]||[]).slice().forEach(function(f){try{f(data)}catch(x){console.error(x)}})}
+addEventListener('message',function(e){var d=e.data;if(e.source!==parent||!d||!d.mdxr)return;if(d.ev){if(d.ev==='theme'){theme=d.data;applyTheme()}if(d.ev==='beforeclose'){var ok=true;(lis.beforeclose||[]).forEach(function(f){try{if(f()===false)ok=false}catch(x){}});parent.postMessage({mdx:1,id:0,fn:'closeAnswer',args:[ok,d.data]},'*');return}fire(d.ev,d.data);return}var w=wait[d.id];if(!w)return;delete wait[d.id];d.err!=null?w[1](new Error(d.err)):w[0](d.val)});
+function applyTheme(){var r=document.documentElement;if(!r)return;r.style.setProperty('--mado-accent',theme.accent);r.dataset.theme=theme.dark?'dark':'light'}
+document.addEventListener('DOMContentLoaded',applyTheme);applyTheme();
+function bytesOf(x){if(x instanceof Uint8Array)return x;if(x instanceof ArrayBuffer)return new Uint8Array(x);if(ArrayBuffer.isView(x))return new Uint8Array(x.buffer,x.byteOffset,x.byteLength);return new TextEncoder().encode(String(x))}
+var M=window.mado={app:__APP__,args:__ARGS__,version:'1.0',os:__OS__,
+ run:function(c,input){return call('run',[String(c),input==null?null:input])},print:function(t,c){return call('print',[String(t),c==null?null:String(c)])},exit:function(c){return call('exit',[c==null?0:+c])},
+ title:function(t){return call('title',[String(t)])},resize:function(w,h){return call('resize',[+w,+h])},close:function(){return call('close')},
+ toast:function(m){return call('toast',[String(m)])},notify:function(t,b){return call('notify',[String(t),b==null?'':String(b)])},sound:function(k){return call('sound',[String(k||'ding')])},
+ alert:function(m){return call('alert',[String(m)])},confirm:function(m,ok){return call('confirm',[String(m),ok==null?'OK':String(ok)])},prompt:function(m,d){return call('prompt',[String(m),d==null?'':String(d)])},
+ menu:function(items,x,y){if(x==null&&window.event&&window.event.clientX!=null){x=window.event.clientX;y=window.event.clientY}return call('menu',[(items||[]).map(function(i){return i==='-'?'-':typeof i==='string'?{label:i,id:i}:{label:String(i.label),id:i.id==null?String(i.label):i.id,disabled:!!i.disabled}}),+x||0,+y||0])},
+ open:function(p){return call('open',[String(p)])},launch:function(n,a){return call('launch',[String(n),(a||[]).map(String)])},browse:function(u){return call('browse',[String(u)])},
+ fetch:function(u,o){o=o||{};var b=o.body;var oo={method:o.method,headers:o.headers,as:o.as};if(b!=null)oo.body=(b instanceof ArrayBuffer||ArrayBuffer.isView(b))?bytesOf(b):b;return call('fetch',[String(u),oo])},
+ theme:function(){return {dark:theme.dark,accent:theme.accent}},
+ clipboard:{write:function(t){return call('clipWrite',[String(t)])},read:function(){return call('clipRead')}},
+ startup:function(on){return call('startup',[on==null?null:!!on])},
+ window:{minimize:function(){return call('wMin')},maximize:function(){return call('wMax',[true])},restore:function(){return call('wMax',[false])},focus:function(){return call('wFocus')},move:function(x,y){return call('wMove',[+x,+y])},state:function(){return call('wState')}},
+ storage:{get:function(k,d){return call('sget',[String(k)]).then(function(v){return v===undefined||v===null?d:v})},set:function(k,v){return call('sset',[String(k),v])},remove:function(k){return call('sdel',[String(k)])},keys:function(){return call('skeys')}},
+ net:{send:function(pc,data){return call('netSend',[String(pc),data])},pc:function(){return call('pcName')},online:function(){return call('netOnline')}},
+ broadcast:function(topic,data){return call('broadcast',[String(topic),data==null?null:data])},
+ fs:{read:function(p){return call('read',[String(p)])},write:function(p,t){return call('write',[String(p),String(t)])},list:function(p){return call('list',[p==null?'':String(p)])},exists:function(p){return call('exists',[String(p)])},remove:function(p){return call('remove',[String(p)])},mkdir:function(p){return call('mkdir',[String(p)])},
+  rename:function(p,n){return call('rename',[String(p),String(n)])},copy:function(a,b){return call('copy',[String(a),String(b)])},stat:function(p){return call('stat',[String(p)])},
+  readBytes:function(p){return call('readBytes',[String(p)])},writeBytes:function(p,b,mime){return call('writeBytes',[String(p),bytesOf(b),mime==null?null:String(mime)])},
+  url:function(p){return call('readBytes',[String(p)]).then(function(b){return call('mime',[String(p)]).then(function(t){return URL.createObjectURL(new Blob([b],{type:t}))})})},
+  pick:function(o){return call('pick',[o||{}])},saveAs:function(c,o){o=o||{};var b=(c instanceof ArrayBuffer||ArrayBuffer.isView(c))?bytesOf(c):String(c==null?'':c);return call('saveAs',[b,o])},pickFolder:function(o){return call('pickFolder',[o||{}])}},
+ download:function(name,c,mime){var b=new Blob([(c instanceof ArrayBuffer||ArrayBuffer.isView(c))?bytesOf(c):String(c==null?'':c)],{type:mime||'application/octet-stream'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=String(name||'download');document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000)},
+ on:function(ev,f){(lis[ev]=lis[ev]||[]).push(f);return function(){lis[ev]=(lis[ev]||[]).filter(function(x){return x!==f})}},
+ off:function(ev,f){lis[ev]=(lis[ev]||[]).filter(function(x){return x!==f})}};
+window.close=function(){M.close()};})();`;
+const MDX_CSS='<style>*,*::before,*::after{box-sizing:border-box}html,body{margin:0}body{font:14px/1.5 "Segoe UI","Yu Gothic UI","Hiragino Sans",system-ui,sans-serif;color:#1b1f27}</style>';
+function mdxRun(b,w,p,name,body,opts={}){
+ const dataDir='/AppData/'+name.replace(/[\/\\:*?"<>|]/g,'_');const stKey='mado.mdx.st.'+name;let allow=false,runOK=false,netOK=false,sh=null,exited=false;
+ const granted=new Set((opts.grant||[]).map(norm));
+ b.innerHTML='<iframe sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads allow-pointer-lock" allow="clipboard-write; fullscreen; autoplay; gamepad" style="flex:1;border:0;width:100%;background:#fff"></iframe>';
+ const f=$('iframe',b);
+ const osInfo={version:'1.0',edition:SJON===1?'Local':SJON===2?'Web':'',proxy:!!SJON,pc:NET.user};
+ f.srcdoc=localHTML(body,parent(p)).replace(/<head[^>]*>/i,h=>h+'<script>'+MDX_API_JS.replace('__APP__',JSON.stringify({name,path:p,dataDir})).replace('__ARGS__',JSON.stringify((opts.args||[]).map(String))).replace('__OS__',JSON.stringify(osInfo)).replace('__THEME__',JSON.stringify(mdxTheme()))+'<\/script>'+MDX_CSS);
+ const inside=q=>q===dataDir||q.startsWith(dataDir+'/');
+ const askAll=async q=>{if(await confirmDlg(`「${name}」が、アプリ用フォルダーの外のファイル（${madoToWin(q)}）を使おうとしています。このウィンドウを閉じるまで、PC のファイルの読み書きを許可しますか？`,'許可')){allow=true;return true}return false};
+ const path=async q=>{q=String(q||'').trim();if(!q.startsWith('/')){mkdirp(dataDir);return join(dataDir,q)}q=norm(q);
+  if(inside(q)||allow||[...granted].some(g=>q===g||q.startsWith(g+'/')))return q;if(await askAll(q))return q;throw Error('ファイルへのアクセスが許可されませんでした')};
+ const st=()=>LS.get(stKey,{}),stSave=o=>{if(!LS.set(stKey,o))throw Error('保存容量がいっぱいです')};
+ const post=m=>{try{f.contentWindow?.postMessage(m,'*')}catch(x){}};
+ const me={name,path:p,w,emit:(ev,data)=>post({mdxr:1,ev,data})};MDXRUN.add(me);
+ let closeWait=null;
+ if(!w.headless)w.beforeClose=()=>new Promise(res=>{const k=Math.random();closeWait={k,res};post({mdxr:1,ev:'beforeclose',data:k});setTimeout(()=>{if(closeWait&&closeWait.k===k){closeWait=null;res(true)}},1500)});
+ const API={
+  title:t=>{w.setTitle(t.slice(0,120)||name)},
+  print:(t,c)=>{if(opts.term)opts.term.print(t,c||undefined);else if(w.headless)toast(String(t).slice(0,200))},
+  exit:c=>{if(exited)return;exited=true;opts.onExit&&opts.onExit(c);setTimeout(()=>w.close(),0)},
+  run:async(cmd,input)=>{if(!runOK){if(!await confirmDlg(`「${name}」が、OS のコマンド（${cmd.slice(0,60)}${cmd.length>60?'…':''}）を実行しようとしています。このアプリを閉じるまで、コマンドの実行を許可しますか？\nコマンドでは PC のファイルの変更や削除もできるようになります。`,'許可'))throw Error('コマンドの実行が許可されませんでした');runOK=true;allow=true}
+   if(!sh)sh=APPS.term.init(document.createElement('div'),{setTitle(){},close(){}},{headless:true,cwd:mkdirp(dataDir)});return sh.exec(cmd,input)},
+  resize:(ww,hh)=>{if(w.max||w.headless)return;const a=area();w.w=Math.max(200,Math.min(ww||w.w,a.w-16));w.h=Math.max(120,Math.min((hh||w.h-36)+36,a.h-16));place(w)},
+  close:()=>{setTimeout(()=>w.close(),0)},closeAnswer:(ok,k)=>{if(closeWait&&closeWait.k===k){const r=closeWait.res;closeWait=null;r(!!ok)}},
+  toast:m=>{toast(m.slice(0,200))},notify:(t,bd)=>{sysSound('ding');toast(`${name}：${t}${bd?' — '+bd:''}`.slice(0,240))},sound:k=>{sysSound(['start','stop','msg','ding'].includes(k)?k:'ding',true)},
+  alert:m=>alertDlg(m),confirm:(m,ok)=>confirmDlg(m,ok),prompt:(m,d)=>ask(m,d,'OK'),
+  menu:(items,x,y)=>new Promise(res=>{if(w.headless)return res(null);const r=f.getBoundingClientRect();let picked=false;
+   menu(r.left+x,r.top+y,items.map(i=>i==='-'?'-':{t:i.label,f:()=>{picked=true;res(i.id)}}));const mine=menuEl;const iv=setInterval(()=>{if(menuEl!==mine){clearInterval(iv);setTimeout(()=>{if(!picked)res(null)},0)}},120)}),
+  open:async q=>{const t=q.startsWith('/')?norm(q):join(dataDir,q);if(!get(t))throw Error('見つかりません: '+q);openPath(t)},
+  launch:async(n,a)=>{const k=Object.keys(APPS).find(x=>!APPS[x].hidden&&(x===n||APPS[x].name===n||appName(x)===n));if(k&&!a.length){openApp(k);return true}
+   const mx=mdxFind(n.startsWith('/')?norm(n):join('/Apps',n),n);if(!mx)throw Error('アプリが見つかりません: '+n);openMdx(mx,{args:a});return true},
+  browse:async u=>{if(!/^https?:\/\//i.test(u))throw Error('http:// か https:// で始まる URL を指定してください');openApp('browser',u)},
+  fetch:(u,o)=>mdxFetch(u,o),
+  clipWrite:async t=>{await navigator.clipboard.writeText(t)},clipRead:async()=>{if(!await confirmDlg(`「${name}」が、クリップボードの中身を読もうとしています。許可しますか？`,'許可'))throw Error('許可されませんでした');return await navigator.clipboard.readText()},
+  startup:async on=>{const L=CFG.startup||(CFG.startup=[]),has=L.includes(p);if(on==null)return has;if(on&&!has){if(!await confirmDlg(`「${name}」を、Mado OS の起動時に自動で開くようにしますか？`,'登録'))return false;L.push(p)}if(!on&&has)L.splice(L.indexOf(p),1);applyCfg();return !!on},
+  wMin:()=>{if(!w.headless)minimize(w)},wMax:on=>{if(!w.headless){if(w.min)restore(w);maximize(w,!!on)}},wFocus:()=>{if(!w.headless){if(w.min)restore(w);focus(w)}},
+  wMove:(x,y)=>{if(w.headless||w.max)return;const a=area();w.x=Math.max(0,Math.min(x,a.w-80));w.y=Math.max(0,Math.min(y,a.h-40));place(w)},wState:()=>w.headless?'hidden':w.min?'minimized':w.max?'maximized':'normal',
+  sget:k=>st()[k],sset:(k,v)=>{const o=st();o[k]=JSON.parse(JSON.stringify(v===undefined?null:v));stSave(o)},sdel:k=>{const o=st();delete o[k];stSave(o)},skeys:()=>Object.keys(st()),
+  netSend:async(to,data)=>{if(!netOK){if(!await confirmDlg(`「${name}」が、ほかの PC（${to}）にデータを送ろうとしています。このアプリを閉じるまで、送信を許可しますか？`,'許可'))throw Error('送信が許可されませんでした');netOK=true}
+   const s=JSON.stringify(data===undefined?null:data);if(s.length>65536)throw Error('送るデータが大きすぎます（64KB まで）');await netSendRaw(to,{type:'app',app:name,data:JSON.parse(s)});return true},
+  pcName:()=>NET.user,netOnline:()=>!!NET.ready,
+  broadcast:(topic,data)=>{mdxEmit('broadcast',{from:name,topic,data},a=>a!==me);return true},
+  read:async q=>{const t=await path(q),n=get(t);if(!n||n.t!=='f')throw Error('ファイルが見つかりません: '+q);if(n.bin&&!MEM.has(t))throw Error('このファイルの中身は残っていません');return scriptText(t)??''},
+  write:async(q,txt)=>{const t=await path(q);if(t==='/'||get(t)?.t==='d')throw Error('フォルダーには書き込めません');mkdirp(parent(t));writeText(t,txt);return t},
+  readBytes:async q=>{const t=await path(q),bt=fileBytes(t);if(!bt)throw Error('ファイルが見つかりません: '+q);return bt},
+  writeBytes:async(q,bt,mime)=>{const t=await path(q);mkdirp(parent(t));return writeBytes(t,bt,mime)},
+  mime:q=>MIME[ext(q)]||'application/octet-stream',
+  list:async q=>{const t=q?await path(q):(mkdirp(dataDir),dataDir),n=get(t);if(!n||n.t!=='d')throw Error('フォルダーが見つかりません: '+q);return Object.entries(n.c).map(([nm,c])=>({name:nm,path:join(t,nm),folder:c.t==='d',size:sizeOf(c),modified:c.m||0}))},
+  stat:async q=>{const t=await path(q),n=get(t);if(!n)return null;return{name:base(t),path:t,folder:n.t==='d',size:sizeOf(n),modified:n.m||0}},
+  exists:async q=>!!get(await path(q)),
+  remove:async q=>{const t=await path(q);if(t==='/')throw Error('ここは消せません');if(!get(t))return false;rm(t);return true},
+  rename:async(q,nn)=>{const t=await path(q);if(!get(t))throw Error('見つかりません: '+q);if(!ren(t,nn))throw Error('その名前は使えません');return join(parent(t),nn)},
+  copy:async(a,b2)=>{const s1=await path(a),d1=await path(b2),n=get(s1);if(!n)throw Error('見つかりません: '+a);const d=get(d1)?.t==='d'?join(d1,base(s1)):d1;mkdirp(parent(d));if(get(d))rm(d);const pd=get(parent(d));pd.c[base(d)]=JSON.parse(JSON.stringify(n));if(MEM.has(s1))MEM.set(d,MEM.get(s1));saveFS();emit();return d},
+  mkdir:async q=>{const t=await path(q);mkdirp(t);return t},
+  pick:async o=>{const r=await pickDlg({mode:'open',multiple:!!o.multiple,exts:o.types||o.exts||[],title:o.title});if(r==null)return null;(Array.isArray(r)?r:[r]).forEach(x=>granted.add(x));return r},
+  pickFolder:async o=>{const r=await pickDlg({mode:'folder',title:o.title});if(r==null)return null;granted.add(r);return r},
+  saveAs:async(c,o)=>{const t=await pickDlg({mode:'save',name:o.name||'無題.txt',exts:o.types||o.exts||[],title:o.title});if(t==null)return null;
+   if(get(t)&&!(await confirmDlg(`「${base(t)}」は既にあります。上書きしますか？`,'上書き')))return null;if(get(t)?.t==='d')throw Error('フォルダーには保存できません');
+   granted.add(t);if(typeof c==='string'){writeText(t,c)}else writeBytes(t,c,o.mime);return t}};
+ const onm=async e=>{if(e.source!==f.contentWindow||!e.data||!e.data.mdx)return;const {id,fn,args}=e.data;let val,err=null;
+  try{if(!Object.hasOwn(API,fn))throw Error('不明な命令: '+fn);val=await API[fn](...(Array.isArray(args)?args:[]))}catch(x){err=String(x&&x.message||x)}
+  if(!id)return;try{f.contentWindow?.postMessage({mdxr:1,id,val:val===undefined?null:val,err},'*')}catch(x){post({mdxr:1,id,val:null,err:'結果を渡せませんでした'})}};
+ addEventListener('message',onm);
+ f.addEventListener('load',()=>{const q=MDX_PENDING.get(name);if(q){MDX_PENDING.delete(name);setTimeout(()=>q.forEach(m=>me.emit('message',m)),50)}},{once:true});
+ return{onClose:()=>{MDXRUN.delete(me);removeEventListener('message',onm);sh&&sh.onClose();if(!exited){exited=true;opts.onExit&&opts.onExit(null)}}}}
+function mdxTemplate(name){return `<\!--mdx
+name: ${name}
+icon: ✨
+width: 420
+height: 320
+-->
+<style>
+  body { padding: 20px; }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+  button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid #c8ccd4; background: #f6f7f9; cursor: pointer; }
+  button:hover { background: #eceef2; }
+</style>
+
+<h1>${name}</h1>
+<p>押した回数: <b id="n">0</b></p>
+<button id="up">+1</button>
+<button id="save">保存</button>
+
+<script>
+  let n = 0;
+  const show = () => document.getElementById('n').textContent = n;
+
+  // 前回の数を読み込む（アプリごとに保存される）
+  mado.storage.get('count', 0).then(v => { n = v; show(); });
+
+  document.getElementById('up').onclick = () => { n++; show(); };
+  document.getElementById('save').onclick = async () => {
+    await mado.storage.set('count', n);
+    mado.toast('保存しました');
+  };
+<\/script>
+`}
+const MDX_CMD_SAMPLE=`<\!--mdx
+name: コマンド実行
+icon: ⌨️
+width: 520
+height: 360
+-->
+<style>
+  body { display: flex; flex-direction: column; height: 100vh; padding: 12px; gap: 8px; }
+  form { display: flex; gap: 6px; }
+  input { flex: 1; font: inherit; padding: 6px 8px; border: 1px solid #c8ccd4; border-radius: 6px; }
+  button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid #c8ccd4; background: #f6f7f9; }
+  pre { flex: 1; margin: 0; overflow: auto; background: #111; color: #ddd; padding: 10px; border-radius: 6px; font: 13px/1.5 Consolas, monospace; white-space: pre-wrap; }
+</style>
+<form id="f"><input id="c" value="ls /Documents" autocomplete="off"><button>実行</button></form>
+<pre id="o">コマンドを入れて「実行」を押してください。</pre>
+<script>
+  document.getElementById('f').onsubmit = async e => {
+    e.preventDefault();
+    const o = document.getElementById('o');
+    try {
+      const r = await mado.run(document.getElementById('c').value);
+      o.textContent = r.output + '\\n\\n（終了コード ' + r.code + '）';
+    } catch (err) { o.textContent = 'エラー: ' + err.message; }
+  };
+<\/script>
+`;
+const MDX_GUIDE=`Mado アプリ（.mdx）の作り方
+==========================
+
+.mdx は Mado OS 用のアプリ ファイルです。中身はただのテキストで、
+いちばん上に「アプリの情報」、その下に HTML と JavaScript を書きます。
+ダブルクリックで起動、右クリック →「メモ帳で開く」で編集できます。
+エクスプローラーの「新規アプリ」から、ひな形を作れます。
+
+
+■ アプリの情報（ファイルの先頭）
+
+<\!--mdx
+name: カウンター        … アプリの名前（タイトルとタスクバーに出る）
+icon: 🔢              … アイコン。絵文字か、画像ファイル（icon.png など）
+width: 400            … 最初の幅（ピクセル）
+height: 300           … 最初の高さ（ピクセル）
+single: yes           … 1つしか開かないようにする
+window: no            … 画面を出さずに動く（コマンド用。下を参照）
+files: csv, txt       … このアプリで開けるファイルの種類（下を参照）
+-->
+
+情報は全部省略できます。省略するとファイル名がアプリ名になります。
+
+
+■ このフォルダー（アプリ）に置くと
+
+/Apps に置いた .mdx は、スタートメニューに並びます。
+ターミナルでは、アプリ名を打つだけで起動できます。
+
+
+■ mado API（アプリの中の JavaScript から使える）
+
+ほとんどが Promise を返すので、await か then で使います。
+
+画面
+  mado.title('タイトル')            ウィンドウのタイトルを変える
+  mado.resize(幅, 高さ)             ウィンドウの大きさを変える
+  mado.close()                      アプリを閉じる
+
+お知らせ・ダイアログ
+  mado.toast('保存しました')          右下にお知らせを出す
+  await mado.alert('メッセージ')
+  await mado.confirm('消しますか？', '消す')    → true / false
+  await mado.prompt('名前は？', '初期値')        → 文字 / null（キャンセル）
+
+保存（アプリごとの設定やデータ。JSON にできるものなら何でも）
+  await mado.storage.set('キー', 値)
+  await mado.storage.get('キー', なかったときの値)
+  await mado.storage.remove('キー')
+  await mado.storage.keys()
+
+ファイル
+  await mado.fs.write('memo.txt', '中身')     書き込む
+  await mado.fs.read('memo.txt')             読む
+  await mado.fs.list()                       一覧（[{name, path, folder, size, modified}]）
+  await mado.fs.exists('memo.txt')
+  await mado.fs.stat('memo.txt')             大きさや更新日時（ないときは null）
+  await mado.fs.remove('memo.txt')
+  await mado.fs.mkdir('data')
+  await mado.fs.rename('memo.txt', 'new.txt')
+  await mado.fs.copy('a.txt', 'b.txt')
+
+  画像・音声などの中身（バイト列）
+  await mado.fs.readBytes('a.png')            → Uint8Array
+  await mado.fs.writeBytes('a.png', bytes)
+  const url = await mado.fs.url('a.png')      <img src> などにそのまま使える URL
+
+  ファイルを選ぶ画面（選んだファイルは許可なしで使える）
+  await mado.fs.pick()                                  → パス / null
+  await mado.fs.pick({ types: ['png', 'jpg'], multiple: true })   → パスの配列
+  await mado.fs.pickFolder()                            → フォルダーのパス（中も使える）
+  await mado.fs.saveAs('中身', { name: '無題.txt' })    → 保存したパス / null
+
+  PC（Windows など）にダウンロードする
+  mado.download('結果.txt', '中身')
+
+  「memo.txt」のように / で始まらない名前は、そのアプリ専用のフォルダー
+  （/AppData/アプリ名）に入ります。ここは自由に使えます。
+  「/Documents/a.txt」のように / で始まる場所を使うときは、
+  最初の1回だけ、使う人に許可を求めるダイアログが出ます。
+
+ほか
+  mado.open('/Documents/メモ.txt')    ファイルやフォルダーを OS で開く
+  mado.launch('メモ帳')                ほかのアプリを起動（/Apps のアプリは引数も渡せる）
+  mado.launch('カウンター', ['10'])
+  mado.app                            { name, path, dataDir }
+  mado.os                             { version, edition, proxy, pc }
+
+
+■ ネット
+
+外のサイトや API からデータを取る
+  const r = await mado.fetch('https://example.com/data.json', { as: 'json' })
+  r.status / r.ok / r.headers / r.body
+  as は 'text'（文字。省略時）・'json'・'bytes'（Uint8Array）
+  POST も使える: mado.fetch(url, { method: 'POST', headers: {...}, body: '...' })
+
+  Mado Server（Local版）や P2P ブリッジで開いているときは、プロキシ経由で
+  ほとんどのサイトから取れます（普通の fetch ではブロックされるサイトも OK）。
+
+Mado ブラウザーで開く
+  mado.browse('https://example.com/')
+
+
+■ 通信（ほかの PC の Mado OS と）
+
+  await mado.net.send('MADO-AB12', { text: 'こんにちは' })
+    → 相手の PC の「同じ名前のアプリ」に届きます（64KB まで）
+    相手でアプリが開いていなければ、/Apps にあれば自動で起動して届けます。
+    最初の1回だけ、使う人に許可を求めるダイアログが出ます。
+
+  mado.on('message', m => { m.from; m.data })     受け取る
+  await mado.net.pc()                             この PC の名前
+
+同じ PC のほかのアプリと
+  mado.broadcast('話題', データ)
+  mado.on('broadcast', d => { d.from; d.topic; d.data })
+
+
+■ OS との連携
+
+お知らせ・音
+  mado.notify('タイトル', '本文')     音つきのお知らせ
+  mado.sound('ding')                  'ding'・'msg'・'start'・'stop'
+
+ダーク / ライト
+  mado.theme()                        { dark: true/false, accent: '#2563eb' }
+  mado.on('theme', t => ...)          切り替わったとき
+  CSS では html[data-theme="dark"] と var(--mado-accent) が使える
+
+メニュー（右クリック メニューなど）
+  document.oncontextmenu = async e => {
+    e.preventDefault();
+    const id = await mado.menu(['コピー', { label: '削除', id: 'del' }, '-', '閉じる'], e.clientX, e.clientY);
+  };
+  → 選んだもの（id か文字）/ null
+
+ウィンドウ
+  mado.window.minimize() / maximize() / restore() / focus() / move(x, y)
+  await mado.window.state()           'normal'・'maximized'・'minimized'
+  mado.on('beforeclose', () => false) … × で閉じようとしたとき false を返すと止められる
+                                        （保存していない変更があるときなど）
+
+クリップボード
+  await mado.clipboard.write('文字')
+  await mado.clipboard.read()         （使う人に許可を求めます）
+
+起動時に自動で開く
+  await mado.startup(true)            登録（確認が出ます）/ false で解除
+  .mdx を右クリック →「スタートアップに登録」でもできます
+
+ファイルの関連付け
+  アプリの情報に「files: csv, txt」と書いて /Apps に置くと、その種類のファイルを
+  右クリックしたときに「（アプリ名）で開く」「いつも（アプリ名）で開く」が出ます。
+  開いたファイルは mado.args[0] に入り、許可なしで読み書きできます。
+
+
+■ OS のコマンドと組み合わせる
+
+アプリから OS のコマンドを実行する
+  const r = await mado.run('ls /Documents')
+  r.output   … 表示された文字
+  r.code     … 終了コード（0 なら成功）
+
+  ターミナルで使えるコマンドは全部使えます（ls、cat、echo、send、.bat の実行など）。
+  最初は、アプリ専用フォルダーの中で実行されます。
+  入力を待つコマンド（set /p など）には、2つ目に答えを渡せます:
+    await mado.run('setup.bat', ['はい', '山田'])
+  最初の1回だけ、使う人に許可を求めるダイアログが出ます。
+
+ターミナルからアプリを起動する
+  /Apps にあるアプリは、名前で起動できます。名前のあとに引数を付けられます:
+    C:\\> カウンター 10 "a b"
+  アプリの中では mado.args で受け取れます（["10", "a b"]）。
+
+  mado.print('文字')     起動したターミナルに文字を出す
+  mado.exit(0)           アプリを終わらせる（数字は終了コード）
+
+コマンドとして動くアプリ（画面なし）
+  情報に「window: no」と書くと、ウィンドウを出さずに動きます。
+  ターミナルから起動すると、mado.exit() するまでターミナルが待ちます。
+  .bat の中から呼ぶこともできます。Ctrl+C で止められます。
+
+  例）次の中身を /Apps/合計.mdx として保存すると…
+    <\!--mdx
+    window: no
+    -->
+    <script>
+      const sum = mado.args.reduce((a, b) => a + Number(b), 0);
+      mado.print('合計: ' + sum);
+      mado.exit(0);
+    <\/script>
+
+    C:\\> 合計 1 2 3
+    合計: 6
+
+
+■ 安全のしくみ
+
+アプリは OS から切り離された枠の中で動きます。
+OS の中身や設定、ほかのアプリのデータには、mado API を通さないと触れません。
+フォルダーの外のファイルは、許可したときだけ使えます。
+`;
+function mdxStart(q){const ap=get('/Apps');if(!ap||ap.t!=='d')return '';return Object.entries(ap.c).filter(([n,c])=>c.t==='f'&&/\.mdx$/i.test(n)).map(([n,c])=>{const m=mdxParse(c.d).meta;return[mdxName(n,m),'/Apps/'+n,m]}).filter(x=>!q||x[0].toLowerCase().includes(q)).map(([nm,p,m])=>`<button class="sa" data-p="${esc(p)}"><span class="ic">${mdxIc(m,'/Apps')}</span>${esc(nm)}</button>`).join('')}
+function mdxSetup(){const v=LS.get('mado.mdx.init',0);if(v>=4)return;const first=!v;try{mkdirp('/Apps');if(!first){writeText('/Apps/MDX の作り方.txt',MDX_GUIDE)}
+ if(v<2&&!get('/Apps/コマンド実行.mdx'))writeText('/Apps/コマンド実行.mdx',MDX_CMD_SAMPLE);
+ {const t=get('/Apps/たす.mdx');if(t&&t.t==='f'&&(t.d||'').includes('使い方: たす 数 数'))rm('/Apps/たす.mdx')}if(!first){LS.set('mado.mdx.init',4);return}mkdirp('/Apps');if(!get('/Apps/カウンター.mdx'))writeText('/Apps/カウンター.mdx',mdxTemplate('カウンター').replace('icon: ✨','icon: 🔢'));if(!get('/Apps/MDX の作り方.txt'))writeText('/Apps/MDX の作り方.txt',MDX_GUIDE);LS.set('mado.mdx.init',4)}catch(e){}}
+mdxSetup();
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{try{mdxEmit('theme',mdxTheme())}catch(e){}})}catch(e){}
+
 /* Windows 形式を開く */
 function runWin(p){const k=kindOf(p);
  if(k==='batch'||k==='wsh'||k==='vbs'||k==='ps')return openApp('term',{run:p});
@@ -1065,9 +1512,9 @@ const APPS={
 pc:{name:'PC',ic:IC.pc,hidden:1,redirect:['explorer','/']},
 explorer:{name:'エクスプローラー',ic:IC.folder,w:780,h:500,init(b,w,arg){
  let cur=arg&&get(arg)?.t==='d'?norm(arg):'/Documents',hist=[],sel=new Set(),last=null;
- b.innerHTML=`<div class="tool"><button class="btn" data-a="back" title="戻る">←</button><button class="btn" data-a="up" title="上へ">↑</button><input class="inp addr"><button class="btn" data-a="nf">${IC.folder}新規フォルダー</button><button class="btn" data-a="nt">${IC.txt}新規テキスト</button><button class="btn" data-a="imp">${IC.upload}取り込む</button></div><div class="ex"><nav></nav><main></main></div><div class="stat"></div>`;
+ b.innerHTML=`<div class="tool"><button class="btn" data-a="back" title="戻る">←</button><button class="btn" data-a="up" title="上へ">↑</button><input class="inp addr"><button class="btn" data-a="nf">${IC.folder}新規フォルダー</button><button class="btn" data-a="nt">${IC.txt}新規テキスト</button><button class="btn" data-a="na">${IC.mdx}新規アプリ</button><button class="btn" data-a="imp">${IC.upload}取り込む</button></div><div class="ex"><nav></nav><main></main></div><div class="stat"></div>`;
  const nav=$('nav',b),main=$('main',b),addr=$('.addr',b);
- const PL=[['/','PC',IC.pc],['/Desktop','デスクトップ',IC.folder],['/Documents','ドキュメント',IC.folder],['/Downloads','ダウンロード',IC.folder],['/Pictures','ピクチャ',IC.folder]];
+ const PL=[['/','PC',IC.pc],['/Desktop','デスクトップ',IC.folder],['/Documents','ドキュメント',IC.folder],['/Downloads','ダウンロード',IC.folder],['/Pictures','ピクチャ',IC.folder],['/Apps','アプリ',IC.mdx]];
  const go=(p,push=true)=>{const n=get(p);if(!n||n.t!=='d')return toast('フォルダーが見つかりません');if(push&&p!==cur)hist.push(cur);cur=norm(p);sel=new Set();main.classList.remove('fx');draw();main.offsetWidth;main.classList.add('fx');clearTimeout(main._t);main._t=setTimeout(()=>main.classList.remove('fx'),500)};
  const draw=()=>{if(!get(cur))cur='/';const n=get(cur);addr.value=cur;w.setTitle((base(cur)||'PC')+' - エクスプローラー');
   nav.innerHTML=PL.map(([p,t,i])=>`<button data-p="${p}" class="${p===cur?'on':''}"><span style="font-size:18px">${i}</span><span>${t}</span></button>`).join('');
@@ -1088,11 +1535,12 @@ explorer:{name:'エクスプローラー',ic:IC.folder,w:780,h:500,init(b,w,arg)
  main.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();const f=e.target.closest('.fi');
   if(f&&sel.has(f.dataset.n)&&sel.size>1)return multiMenu(e.clientX,e.clientY,[...sel].map(x=>join(cur,x)));
   if(f){sel=new Set([f.dataset.n]);paint();return fileMenu(e.clientX,e.clientY,join(cur,f.dataset.n))}
-  menu(e.clientX,e.clientY,[{t:'新しいフォルダー',ic:IC.folder,f:()=>act('nf')},{t:'新しいテキスト ドキュメント',ic:IC.txt,f:()=>act('nt')},{t:'ファイルを取り込む…',ic:IC.upload,f:()=>act('imp')},'-',{t:'ターミナルで開く',ic:IC.term,f:()=>openApp('term',cur)}])};
+  menu(e.clientX,e.clientY,[{t:'新しいフォルダー',ic:IC.folder,f:()=>act('nf')},{t:'新しいテキスト ドキュメント',ic:IC.txt,f:()=>act('nt')},{t:'新しい Mado アプリ（.mdx）',ic:IC.mdx,f:()=>act('na')},{t:'ファイルを取り込む…',ic:IC.upload,f:()=>act('imp')},'-',{t:'ターミナルで開く',ic:IC.term,f:()=>openApp('term',cur)}])};
  main.ondragover=e=>e.preventDefault();main.ondrop=async e=>{e.preventDefault();for(const f of e.dataTransfer.files)await importFile(cur,f)};
  const act=async a=>{if(a==='back'&&hist.length)go(hist.pop(),false);if(a==='up')go(parent(cur));
   if(a==='nf'){const n=await ask('フォルダー名','新しいフォルダー','作成');if(n)mk(cur,n,dirNode())}
   if(a==='nt'){const n=await ask('ファイル名','新しいテキスト ドキュメント.txt','作成');if(n)mk(cur,n,{t:'f',d:'',m:Date.now()})}
+  if(a==='na'){const n=await ask('アプリの名前','新しいアプリ','作成');if(n){const fp=mk(cur,n.replace(/\.mdx$/i,'').replace(/[\/]/g,'_')+'.mdx',{t:'f',d:mdxTemplate(n.replace(/\.mdx$/i,'')),m:Date.now()});openApp('notepad',fp)}}
   if(a==='imp')for(const f of await pickFiles())await importFile(cur,f)};
  $('.tool',b).onclick=e=>{const x=e.target.closest('[data-a]');if(x)act(x.dataset.a)};
  b.tabIndex=0;b.onkeydown=async e=>{if(e.target===addr)return;
@@ -1145,20 +1593,20 @@ photos:{name:'フォト',ic:IC.photos,w:700,h:500,init(b,w,arg){const n=arg&&get
  if(!n){b.innerHTML='<div class="exe"><p class="note">エクスプローラーから画像を開いてください。</p></div>';return}
  const src=n.d||(MEM.has(norm(arg))?URL.createObjectURL(new Blob([MEM.get(norm(arg))])):'');b.innerHTML='<div class="ph"><img alt=""></div>';$('img',b).src=src;$('img',b).alt=base(arg)}},
 term:{name:'ターミナル',ic:IC.term,w:700,h:420,init(b,w,arg){
- const RUN=arg&&typeof arg==='object'&&arg.run?arg:null;
- let cwd=RUN?parent(RUN.run):typeof arg==='string'&&get(arg)?.t==='d'?norm(arg):'/',hist=[],hi=0,waitRes=null,keyRes=null,alive=true,running=false;
+ const RUN=arg&&typeof arg==='object'&&arg.run?arg:null,HL=arg&&typeof arg==='object'&&arg.headless?arg:null;let cap=null,feed=[];
+ let cwd=RUN?parent(RUN.run):HL&&get(HL.cwd)?.t==='d'?norm(HL.cwd):typeof arg==='string'&&get(arg)?.t==='d'?norm(arg):'/',hist=[],hi=0,waitRes=null,keyRes=null,alive=true,running=false;
  b.innerHTML='<div class="term"><div class="out"></div><div class="ln"><span class="ps"></span><input spellcheck="false" autocomplete="off"></div></div>';
  const T=$('.term',b),out=$('.out',b),inp=$('input',b);
- const pr=(s,c)=>{const d=document.createElement('div');d.textContent=s;if(c)d.style.color=c;out.append(d);T.scrollTop=T.scrollHeight};
+ const pr=(s,c)=>{if(cap){cap.push(String(s));return}const d=document.createElement('div');d.textContent=s;if(c)d.style.color=c;out.append(d);T.scrollTop=T.scrollHeight};
  const ps=()=>{$('.ps',b).textContent=`C:${cwd.replace(/\//g,'\\')}> `};
  const env={username:NET.user,computername:NET.user,userdomain:'MADO',os:'Windows_NT',userprofile:'C:\\Users\\'+NET.user,homedrive:'C:',systemroot:'C:\\Windows',windir:'C:\\Windows',systemdrive:'C:',temp:'C:\\Temp',tmp:'C:\\Temp',path:'C:\\Windows\\system32;C:\\Windows',comspec:'C:\\Windows\\system32\\cmd.exe',pathext:'.COM;.EXE;.BAT;.CMD;.VBS;.JS;.PS1',processor_architecture:'AMD64',number_of_processors:String(navigator.hardwareConcurrency||4),errorlevel:'0'};
  const con={print:(t,c)=>String(t).split(/\r?\n/).forEach(x=>pr(x,c)),clear:()=>{out.innerHTML=''},title:t=>w.setTitle(t),env,get cwd(){return cwd},set cwd(v){cwd=v},alive:()=>alive,startCmd:t=>winStart(t,cwd),
-  input:p=>new Promise(r=>{$('.ps',b).textContent=p||'';waitRes=r;inp.focus()}),key:()=>new Promise(r=>{keyRes=r;inp.focus()}),wait:ms=>new Promise(r=>{const t0=Date.now(),iv=setInterval(()=>{if(!alive||Date.now()-t0>=ms){clearInterval(iv);r()}},50)})};
+  input:p=>HL?Promise.resolve(feed.length?String(feed.shift()):''):new Promise(r=>{$('.ps',b).textContent=p||'';waitRes=r;inp.focus()}),key:()=>HL?Promise.resolve():new Promise(r=>{keyRes=r;inp.focus()}),wait:ms=>new Promise(r=>{const t0=Date.now(),iv=setInterval(()=>{if(!alive||Date.now()-t0>=ms){clearInterval(iv);r()}},50)})};
  const runIt=async(p,a=[])=>{running=true;$('.ps',b).textContent='';try{await runScript(con,p,a)}catch(e){pr('エラー: '+(e.message||e),'#f88')}running=false;if(!alive)return;if(RUN&&con.exitAfter&&p===RUN.run){w.close();return}con.exitAfter=false;pr('');ps();inp.focus()};
  if(RUN)setTimeout(()=>runIt(RUN.run,RUN.args||[]),0);else{pr(`Mado OS${ED} ターミナル [バージョン 1.0]\nこのPCの名前: ${NET.user}\n「help」でコマンド一覧を表示します。\n`);ps()}
  const res=p=>p?(p.startsWith('/')?norm(p):join(cwd,p)):cwd;
  const HELP=[['ファイル',[['ls [フォルダー]','中身を一覧表示（dir でも可）'],['cd フォルダー','フォルダーを移動。cd .. で1つ上へ'],['pwd','今いる場所を表示'],['cat ファイル','ファイルの中身を表示（type でも可）'],['echo 文字 > ファイル','ファイルに文字を書き込む'],['mkdir 名前','フォルダーを作る'],['touch 名前','空のファイルを作る'],['rm 名前','ファイルやフォルダーを削除（del でも可）'],['mv 名前 新しい名前','名前を変える'],['tree','フォルダーの中身を木の形で表示']]],
-  ['アプリ',[['apps','開けるアプリの一覧'],['open 名前','アプリやファイルを開く（start でも可）','例: open browser / open メモ.txt'],['ファイル名','.bat / .cmd / .vbs / .js / .ps1 は名前だけで実行','例: setup.bat  または  hello']]],
+  ['アプリ',[['apps','開けるアプリの一覧'],['open 名前','アプリやファイルを開く（start でも可）','例: open browser / open メモ.txt'],['ファイル名','.bat / .cmd / .vbs / .js / .ps1 / .mdx は名前だけで実行','例: setup.bat  または  hello'],['アプリ名','「アプリ」フォルダーの Mado アプリ（.mdx）を起動','例: カウンター']]],
   ['通信',[['send PC名 メッセージ','ほかの Mado OS にメッセージを送る','例: send MADO-AB12 こんにちは']]],
   ['その他',[['date','今の日時'],['ver','バージョン'],['clear','画面を消す（cls でも可）'],['exit','ターミナルを閉じる'],['help','この一覧を表示']]]];
  const C={help:()=>{const d=document.createElement('div');d.style.cssText='margin:4px 0 8px';d.innerHTML='<div style="color:#ccc">使えるコマンド　<span style="color:#8a93a3">[ ] の中は省略できます</span></div>'+'<div style="display:grid;grid-template-columns:max-content 1fr;gap:3px 28px;padding-left:16px">'+HELP.map(([g,rows])=>`<div style="color:#7fd4a0;margin:10px 0 0 -16px;grid-column:1/-1">■ ${g}</div>${rows.map(([c,x,ex])=>`<span style="color:#fff">${esc(c)}</span><span>${esc(x)}${ex?`<br><span style="color:#8a93a3">${esc(ex)}</span>`:''}</span>`).join('')}`).join('')+'</div>'+`<div style="color:#8a93a3;margin-top:10px">このPCの名前: ${esc(NET.user)}（ほかの人はこの名前で send できます）</div>`;out.append(d);T.scrollTop=T.scrollHeight},
@@ -1175,13 +1623,24 @@ term:{name:'ターミナル',ic:IC.term,w:700,h:420,init(b,w,arg){
   open:a=>{if(!a[0])return;APPS[a[0]]?openApp(a[0]):openPath(res(a[0]))},apps:()=>pr(Object.entries(APPS).filter(x=>!x[1].hidden).map(([k,v])=>k.padEnd(10)+v.name).join('\n')),
   date:()=>pr(new Date().toLocaleString('ja-JP')),ver:()=>pr('Mado OS'+ED+' バージョン 1.0 (webOS)'),clear:()=>out.innerHTML='',exit:()=>w.close()};
  Object.assign(C,{dir:C.ls,type:C.cat,del:C.rm,cls:C.clear,start:C.open});
+ const runLine=raw=>{raw=String(raw||'').trim();if(!HL)pr($('.ps',b).textContent+raw);const end=()=>{ps();T.scrollTop=T.scrollHeight};if(!raw){end();return Promise.resolve()}
+  if(!HL){hist.push(raw);hi=hist.length}const[c,...a]=raw.split(/\s+/);let f=C[c.toLowerCase()];
+  if(!f){const fp=winPath(c,cwd);const cand=[fp,fp+'.bat',fp+'.cmd',fp+'.vbs',fp+'.ps1',fp+'.js',fp+'.mdx','/Apps/'+c+'.mdx'].find(x=>get(x)?.t==='f');
+   if(cand)f=()=>ext(cand)==='mdx'?runMdxFromTerm(cand,termArgs(raw).slice(1),con):['batch','wsh','vbs','ps'].includes(kindOf(cand))?runIt(cand,a):openPath(cand);else if(/^(notepad|calc|mspaint|explorer|regedit|taskmgr|powershell|cmd)(\.exe)?$/i.test(c))f=()=>winStart(c,cwd)}
+  try{const r=f?f(a,raw):(env.errorlevel='9009',pr(`'${c}' は、内部コマンドまたは外部コマンド、操作可能なプログラムまたはバッチ ファイルとして認識されていません。`,'#f88'));
+   if(r&&r.then){inp.disabled=true;return Promise.resolve(r).catch(er=>pr('エラー: '+(er&&er.message||er),'#f88')).finally(()=>{inp.disabled=false;end();if(!HL)inp.focus()})}}catch(er){pr('エラー: '+er.message,'#f88')}
+  end();return Promise.resolve()};
+ let q=Promise.resolve();
+ const exec=(raw,input)=>{const job=q.then(async()=>{cap=[];feed=Array.isArray(input)?input.slice():input!=null?String(input).split(/\r?\n/):[];env.errorlevel='0';alive=true;
+  try{await runLine(raw)}finally{}const o={output:cap.join('\n'),code:+env.errorlevel||0,cwd};cap=null;return o});q=job.catch(()=>{});return job};
  inp.onkeydown=e=>{if(keyRes){e.preventDefault();const r=keyRes;keyRes=null;inp.value='';r();return}
   if(e.key==='Enter'&&waitRes){const v=inp.value;inp.value='';pr($('.ps',b).textContent+v);$('.ps',b).textContent='';const r=waitRes;waitRes=null;r(v);return}
   if(e.key==='Enter'&&running){e.preventDefault();return}
   if(e.key==='c'&&e.ctrlKey&&running){alive=false;pr('^C','#f88');setTimeout(()=>{alive=true},300);return}
-  if(e.key==='Enter'){const raw=inp.value.trim();inp.value='';pr($('.ps',b).textContent+raw);if(raw){hist.push(raw);hi=hist.length;const[c,...a]=raw.split(/\s+/);let f=C[c.toLowerCase()];if(!f){const fp=winPath(c,cwd);const cand=[fp,fp+'.bat',fp+'.cmd',fp+'.vbs',fp+'.ps1',fp+'.js'].find(x=>get(x)?.t==='f');if(cand)f=()=>['batch','wsh','vbs','ps'].includes(kindOf(cand))?runIt(cand,a):openPath(cand);else if(/^(notepad|calc|mspaint|explorer|regedit|taskmgr|powershell|cmd)(\.exe)?$/i.test(c))f=()=>winStart(c,cwd)}try{const r=f?f(a,raw):pr(`'${c}' は、内部コマンドまたは外部コマンド、操作可能なプログラムまたはバッチ ファイルとして認識されていません。`,'#f88');if(r&&r.then){inp.disabled=true;r.finally(()=>{inp.disabled=false;ps();inp.focus();T.scrollTop=T.scrollHeight});return}}catch(er){pr('エラー: '+er.message,'#f88')}}ps();T.scrollTop=T.scrollHeight}
+  if(e.key==='Enter'){const raw=inp.value;inp.value='';runLine(raw)}
   if(e.key==='ArrowUp'&&hi>0){inp.value=hist[--hi];e.preventDefault()}if(e.key==='ArrowDown'){inp.value=hist[++hi]||'';hi=Math.min(hi,hist.length)}
   if(e.key==='Tab'){e.preventDefault();const v=inp.value,m=v.match(/(\S*)$/)[1];const d=get(m.includes('/')?res(m.slice(0,m.lastIndexOf('/')+1)):cwd);if(d&&d.t==='d'){const pre=m.split('/').pop();const h=Object.keys(d.c).find(k=>k.startsWith(pre));if(h)inp.value=v.slice(0,v.length-pre.length)+h}}};
+ if(HL)return{exec,stop:()=>{alive=false},onClose:()=>{alive=false}};
  T.onclick=()=>{if(!getSelection().toString())inp.focus()};setTimeout(()=>inp.focus(),30);
  const sub=(s,c)=>pr(s,c);NET.subs.add(sub);return{onClose:()=>{alive=false;NET.subs.delete(sub);waitRes&&waitRes('');keyRes&&keyRes()}}}},
 tm:{name:'タスク マネージャー',ic:IC.tm,w:620,h:400,single:1,init(b,w){let sel=null;
