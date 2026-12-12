@@ -85,7 +85,8 @@ svg.i{width:1em;height:1em;display:block}
 #tasks{position:absolute;left:50%;top:4px;transform:translateX(-50%);max-width:calc(100% - 340px);display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 #tray{margin-left:auto}
 @media(max-width:560px){#tasks{max-width:calc(100% - 150px)}}
-.tbi{position:relative;width:44px;height:40px;flex:none;border:0;border-radius:6px;background:none;display:grid;place-items:center;font-size:24px;transition:background .15s;animation:fadeUp .25s cubic-bezier(.2,.8,.2,1)}
+.tbi{position:relative;width:44px;height:40px;flex:none;border:0;border-radius:6px;background:none;display:grid;place-items:center;font-size:24px;transition:background .15s}
+.tbi.new{animation:fadeUp .25s cubic-bezier(.2,.8,.2,1)}
 .tbi svg{transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
 .tbi:hover{background:var(--hov)}.tbi.on{background:var(--hov)}.tbi:hover svg{transform:translateY(-2px)}.tbi:active svg{transform:scale(.82)}
 .tbi::after{content:"";position:absolute;bottom:2px;left:50%;width:0;height:3px;border-radius:2px;background:var(--mute);transform:translateX(-50%);transition:width .15s}
@@ -182,8 +183,8 @@ textarea.np{flex:1;border:0;resize:none;padding:12px 14px;background:light-dark(
 .br{flex:1;display:flex;flex-direction:column;min-height:0;--w2:light-dark(#fff,#2a2b33)}
 .tabs{display:flex;align-items:flex-end;gap:2px;padding:4px 8px 0;flex:none}
 .tl{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:0 1 auto}
-.tab{display:flex;align-items:center;gap:8px;flex:0 1 auto;width:210px;min-width:72px;max-width:210px;height:34px;padding:0 4px 0 10px;border-radius:9px 9px 0 0;font-size:12.5px;cursor:default;animation:tabin .24s cubic-bezier(.2,.8,.2,1);transition:background .15s,opacity .15s,max-width .16s,min-width .16s,padding .16s;overflow:hidden}
-@keyframes tabin{from{max-width:0;min-width:0;opacity:0;padding:0}}
+.tab{display:flex;align-items:center;gap:8px;flex:0 1 auto;width:210px;min-width:72px;max-width:210px;height:34px;padding:0 4px 0 10px;border-radius:9px 9px 0 0;font-size:12.5px;cursor:default;animation:tabin .18s ease-out;transition:background .15s,opacity .15s,max-width .16s,min-width .16s,padding .16s;overflow:hidden}
+@keyframes tabin{from{opacity:0;transform:translateY(6px)}}
 .tab.out{max-width:0;min-width:0;padding:0;opacity:0}
 .tab:hover{background:var(--hov)}.tab.on{background:var(--w2);box-shadow:0 -1px 3px rgba(0,0,0,.06)}
 .tab .tt{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -204,18 +205,18 @@ textarea.np{flex:1;border:0;resize:none;padding:12px 14px;background:light-dark(
 .bmb:empty{display:none}
 .bmb button{border:0;background:none;padding:4px 10px 4px 6px;border-radius:12px;font-size:12px;display:flex;gap:6px;align-items:center;white-space:nowrap;transition:background .15s}.bmb button:hover{background:var(--hov)}
 .vw{flex:1;position:relative;background:light-dark(#fff,#1b1c21);min-height:0}
-.pv{position:absolute;inset:0;display:flex;flex-direction:column;overflow:auto;animation:fadein .22s ease-out}
+.pv{position:absolute;inset:0;display:flex;flex-direction:column;overflow:auto}
 .pv[hidden]{display:none}
 .pv iframe{flex:1;border:0;width:100%;background:#fff}
 .hint{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 12px;font-size:12px;background:light-dark(#fff6dc,#3a321c);color:light-dark(#5b4500,#f3dc9c);flex:none;animation:fadeUp .3s both}
 .hint a{color:inherit;font-weight:700}.hint .cx{color:inherit}
 .ntp{flex:1;display:grid;justify-items:center;align-content:center;gap:26px;padding:40px 16px;background:radial-gradient(ellipse at 50% -10%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 60%)}
-.ntp .clk{font-size:56px;font-weight:300;letter-spacing:.02em;line-height:1;animation:fadeUp .4s both}
-.srch{width:min(580px,100%);display:flex;align-items:center;gap:10px;height:48px;padding:0 18px;border-radius:24px;background:light-dark(#fff,rgba(255,255,255,.07));border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.08);transition:box-shadow .2s,border-color .2s;animation:fadeUp .4s .05s both}
+.ntp .clk{font-size:56px;font-weight:300;letter-spacing:.02em;line-height:1}
+.srch{width:min(580px,100%);display:flex;align-items:center;gap:10px;height:48px;padding:0 18px;border-radius:24px;background:light-dark(#fff,rgba(255,255,255,.07));border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.08);transition:box-shadow .2s,border-color .2s}
 .srch:focus-within{border-color:var(--acc);box-shadow:0 6px 24px color-mix(in srgb,var(--acc) 25%,transparent)}
 .srch input{flex:1;border:0;background:none;outline:none;font-size:16px;user-select:text}.srch>span{font-size:18px;color:var(--mute)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;width:min(640px,100%)}
-.tiles button{display:grid;justify-items:center;gap:8px;padding:14px 6px;border-radius:12px;border:0;background:none;font-size:12px;transition:background .15s,transform .2s cubic-bezier(.3,1.5,.5,1);animation:fadeUp .4s both;animation-delay:calc(.1s + var(--i)*30ms)}
+.tiles button{display:grid;justify-items:center;gap:8px;padding:14px 6px;border-radius:12px;border:0;background:none;font-size:12px;transition:background .15s,transform .2s cubic-bezier(.3,1.5,.5,1)}
 .tiles button:hover{background:var(--hov);transform:translateY(-3px)}
 .tiles .fv{width:46px;height:46px;border-radius:50%;font-size:19px}
 .tiles span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -382,7 +383,11 @@ addEventListener('resize',()=>{for(const w of WM.wins.values())if(w.max)place(w)
 const PINNED=['explorer','browser','wine','notepad','term','settings'];
 function renderBar(){const run={};for(const w of WM.wins.values())(run[w.app]=run[w.app]||[]).push(w);
  const keys=[...PINNED,...Object.keys(run).filter(k=>!PINNED.includes(k))];
- $('#tasks').innerHTML='<div style="width:48px;flex:none"></div>'+keys.map(k=>{const r=run[k],act=r&&WM.active&&WM.active.app===k&&!WM.active.min;return `<button class="tbi${r?' run':''}${act?' act on':''}" data-k="${k}" title="${esc(r&&r.length===1?r[0].title:APPS[k].name)}">${APPS[k].ic}</button>`}).join('');requestAnimationFrame(placeSbtn)}
+ const T=$('#tasks');if(!T.firstElementChild||T.firstElementChild.tagName!=='DIV'){T.innerHTML='<div style="width:48px;flex:none"></div>'}const first=!T.querySelector('.tbi'),seen=new Set();
+ for(const k of keys){const r=run[k],act=r&&WM.active&&WM.active.app===k&&!WM.active.min;let el=T.querySelector(`.tbi[data-k="${k}"]`);
+  if(!el){el=document.createElement('button');el.dataset.k=k;el.innerHTML=APPS[k].ic;if(!first){el.classList.add('new');el.addEventListener('animationend',()=>el.classList.remove('new'),{once:true})}}
+  el.classList.add('tbi');el.classList.toggle('run',!!r);el.classList.toggle('act',!!act);el.classList.toggle('on',!!act);el.title=r&&r.length===1?r[0].title:APPS[k].name;T.append(el);seen.add(k)}
+ T.querySelectorAll('.tbi').forEach(el=>{if(!seen.has(el.dataset.k))el.remove()});requestAnimationFrame(placeSbtn)}
 $('#tasks').onclick=e=>{const b=e.target.closest('.tbi');if(!b)return;const k=b.dataset.k;const r=[...WM.wins.values()].filter(w=>w.app===k);
  if(!r.length)return openApp(k);if(r.length===1){const w=r[0];if(w.min)restore(w);else if(WM.active===w)minimize(w);else focus(w);return}
  const i=r.indexOf(WM.active);const w=r[(i+1)%r.length];w.min?restore(w):focus(w)};
@@ -408,8 +413,8 @@ function hideBoot(){bootEl.style.opacity=0;setTimeout(()=>{bootEl.style.display=
 function goFull(){const d=document.documentElement;try{if(document.fullscreenEnabled&&!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{})}catch(e){}}
 function exitFull(){try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
 function startDesktop(){hideBoot();deskFirst=true;renderDesk();setTimeout(()=>deskFirst=false,2500);setTimeout(()=>openApp('explorer','/Desktop'),250)}
-bootEl.addEventListener('click',()=>{const f=bootAct;if(!f)return;bootAct=null;f()});
-addEventListener('keydown',e=>{if(bootAct&&bootEl.style.display!=='none'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const f=bootAct;bootAct=null;f()}});
+$('.bbtn',bootEl).addEventListener('click',e=>{e.stopPropagation();const f=bootAct;if(!f)return;bootAct=null;f()});
+addEventListener('keydown',e=>{if(bootAct&&bootEl.style.display!=='none'&&document.activeElement===$('.bbtn',bootEl)&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const f=bootAct;bootAct=null;f()}});
 function reboot(){toggleStart(false);[...WM.wins.values()].forEach(closeWin);showBoot();bootUI('再起動しています…',null,true);setTimeout(startDesktop,1400)}
 function shutdown(){toggleStart(false);closeMenu();[...WM.wins.values()].forEach(closeWin);showBoot();bootUI('シャットダウンしています…',null,true);
  setTimeout(()=>{exitFull();bootEl.classList.add('off');bootUI('',`電源を入れる`,false);bootAct=()=>{bootEl.classList.remove('off');goFull();bootUI('起動しています…',null,true);setTimeout(startDesktop,1100)}},1400)}
@@ -914,7 +919,7 @@ function winStart(t,cwd){t=String(t||'').trim().replace(/^"|"$/g,'');if(!t)retur
  if(/^https?:\/\//i.test(t))return openApp('browser',t);const l=t.toLowerCase();if(AL[l])return openApp(AL[l]);if(APPS[l]&&!APPS[l].hidden)return openApp(l);const p=winPath(t,cwd);if(get(p))return openPath(p);toast('見つかりません: '+t)}
 
 /* ---- Windows アプリ（Boxedwine） ---- */
-const BWQ=new Map();window.__madoBW={take:k=>{const v=BWQ.get(k);BWQ.delete(k);return v},log:(k,m)=>console.warn('Boxedwine',k,m)};
+const BWQ=new Map(),BWLOG=new Map();window.__madoBW={take:k=>{const v=BWQ.get(k);BWQ.delete(k);return v},log:(k,m)=>{const a=BWLOG.get(k);if(!a)return;a.push(m);if(a.length>2000)a.shift();a.on&&a.on(m)}};
 let BWS={state:SJON===1?'unknown':'none'};
 async function bwStatus(){if(SJON===1){try{BWS=await(await fetch('/__mado/bw',{cache:'no-store'})).json()}catch(e){BWS={state:'error',error:'サーバーに接続できません'}}}
  else if(SJON===2){try{const r=await fetch(SJB+'boxedwine/boxedwine.js',{method:'HEAD'});BWS={state:r.ok?'ready':'none'}}catch(e){BWS={state:'none'}}}return BWS}
@@ -922,9 +927,9 @@ const bwInstall=()=>fetch('/__mado/bw',{method:'POST'}).then(r=>r.json()).then(j
 async function runExe(p,extra={}){const dir=parent(p),files=[];let total=0;
  for(const[k,c]of Object.entries(get(dir).c)){if(c.t!=='f')continue;const fp=join(dir,k),bytes=fileBytes(fp);if(!bytes)continue;total+=bytes.length;if(total>300e6){toast('フォルダーが大きすぎるため、一部のファイルを省きました');break}files.push({name:'mado-app/'+k,data:bytes})}
  if(!files.some(f=>f.name==='mado-app/'+base(p)))return toast('このファイルの中身は残っていません。もう一度取り込んでください');
- const key=Math.random().toString(36).slice(2);BWQ.set(key,{zip:await zipStore(files).arrayBuffer()});
+ const key=Math.random().toString(36).slice(2);BWQ.set(key,{zip:await zipStore(files).arrayBuffer()});BWLOG.set(key,[]);
  const isMsi=ext(p)==='msi';const prog=isMsi?'msiexec':base(p),args=isMsi?'/i '+base(p):(extra.args||'');
- openApp('winexe',{path:p,url:`${SJB}boxedwine/boxedwine.html?app=mado-app&p=${encodeURIComponent(prog)}${args?'&args='+encodeURIComponent(args):''}&auto=true&sound=true&madoKey=${key}`})}
+ openApp('winexe',{path:p,key,url:`${SJB}boxedwine/boxedwine.html?app=mado-app&p=${encodeURIComponent(prog)}${args?'&args='+encodeURIComponent(args):''}&auto=true&sound=true&madoKey=${key}`})}
 
 /* ---- HTML ファイル（相対パスの画像・CSS・スクリプトを Mado の中から読む。サンドボックス内でも読めるよう data: URL にする） ---- */
 const MIME={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',bmp:'image/bmp',ico:'image/x-icon',css:'text/css',js:'text/javascript',mjs:'text/javascript',json:'application/json',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',mp4:'video/mp4',webm:'video/webm',woff:'font/woff',woff2:'font/woff2',ttf:'font/ttf',html:'text/html',htm:'text/html',txt:'text/plain'};
@@ -1138,7 +1143,7 @@ browser:{name:'Mado ブラウザー',ic:IC.browser,w:1000,h:640,init(b,w,arg){
  function drawBm(){bmb.innerHTML=S.bm.map(x=>`<button data-go="${esc(x.u)}" title="${esc(x.u)}">${fvh(x.u)}<span>${esc(x.t)}</span></button>`).join('')}
  function go(t,u,push=true){if(push){t.h=t.h.slice(0,t.i+1);t.h.push(u);t.i++}load(t)}
  function load(t){const u=t.h[t.i];t.url=u;
-  if(isInt(u)){t.ld=false;t.title=page(t,u);if(t===cur){bar(.3);setTimeout(()=>t===cur&&bar(1),120)}if(!/^mado:\/\/newtab/.test(u))addHist(u,t.title)}
+  if(isInt(u)){t.ld=false;t.title=page(t,u);if(t===cur)bar(-1);if(!/^mado:\/\/newtab/.test(u))addHist(u,t.title)}
   else{t.ld=true;t.title=host(u);if(t===cur)bar(.3);t.pend=true;addHist(u,t.title);
    if(SJON)loadSJ(t,u);else{t.view.innerHTML=(t.noHint||direct(u)?'':`<div class="hint"><span style="font-size:16px">${IC.info}</span><span style="flex:1">表示されない場合は、そのサイトが埋め込み表示を禁止しています。Mado Server から Mado OS を開くと、プロキシ経由でほぼすべてのサイトを表示できます。</span><a href="${esc(u)}" target="_blank" rel="noopener">外部で開く</a><button class="cx hx" title="閉じる">${IC.x}</button></div>`)+'<iframe sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads" referrerpolicy="no-referrer" allow="fullscreen; autoplay; clipboard-write"></iframe>';
    const f=$('iframe',t.view);const done=()=>{if(!t.ld)return;t.ld=false;if(t===cur)bar(1);drawTabs()};f.onload=done;setTimeout(done,15000);f.src=src(u)}}
@@ -1262,9 +1267,13 @@ dos:{name:'DOSBox',ic:IC.exe,w:720,h:520,hidden:1,init(b,w,arg){
    ci=Dos(host,{url,pathPrefix:SJB+'jsdos/emulators/',autoStart:true,kiosk:true,noCloud:true,theme:'dark'})}catch(e){host.innerHTML='';const p=document.createElement('p');p.className='note';p.style.cssText='color:#f88;padding:20px';p.textContent='起動できませんでした: '+e.message;host.append(p)}})();
  return{onClose:()=>{try{ci&&ci.stop&&ci.stop()}catch(e){}}}}},
 winexe:{name:'Windows アプリ',ic:IC.wine,w:1060,h:820,hidden:1,init(b,w,arg){w.setTitle(base(arg.path)+' - Boxedwine');
- b.innerHTML='<div style="flex:1;position:relative;background:#000"><iframe allow="autoplay; fullscreen; gamepad; pointer-lock; clipboard-write" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#000"></iframe></div>';
- const f=$('iframe',b);f.src=arg.url;f.onload=()=>{try{f.contentWindow.focus()}catch(e){}};w.el.addEventListener('pointerdown',()=>{try{f.contentWindow.focus()}catch(e){}});
- return{onClose:()=>{f.src='about:blank'}}}},
+ b.innerHTML='<div style="flex:1;position:relative;background:#000"><iframe allow="autoplay; fullscreen; gamepad; pointer-lock; clipboard-write" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#000"></iframe><pre class="bwlog" hidden style="position:absolute;inset:0;margin:0;overflow:auto;background:rgba(12,12,12,.94);color:#ccc;font:12px/1.45 ui-monospace,monospace;padding:10px;user-select:text;white-space:pre-wrap"></pre></div><div class="stat" style="display:flex;gap:8px;align-items:center"><span class="bwl" style="flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">起動しています…</span><button class="btn" data-a="copy" hidden>ログをコピー</button><button class="btn" data-a="log">ログ</button></div>';
+ const f=$('iframe',b),pre=$('.bwlog',b),last=$('.bwl',b),L=BWLOG.get(arg.key)||[];
+ if(L){L.on=m=>{last.textContent=m;if(!pre.hidden){pre.textContent+=m+'\n';pre.scrollTop=pre.scrollHeight}}}
+ $('.stat',b).onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='log'){pre.hidden=!pre.hidden;$('[data-a=copy]',b).hidden=pre.hidden;if(!pre.hidden){pre.textContent=L.join('\n')+'\n';pre.scrollTop=pre.scrollHeight}}
+  if(a==='copy')navigator.clipboard?.writeText(L.join('\n')).then(()=>toast('ログをコピーしました'),()=>toast('コピーできませんでした'))};
+ f.src=arg.url;f.onload=()=>{try{f.contentWindow.focus()}catch(e){}};w.el.addEventListener('pointerdown',e=>{if(!e.target.closest('.stat,.bwlog'))try{f.contentWindow.focus()}catch(x){}});
+ return{onClose:()=>{f.src='about:blank';BWLOG.delete(arg.key)}}}},
 hta:{name:'HTML アプリケーション',ic:IC.wine,w:800,h:600,hidden:1,init(b,w,arg){const h=scriptText(arg)||'';
  const ap=h.match(/<hta:application([^>]*)>/i),at=k=>(ap&&(ap[1].match(new RegExp(k+'\\s*=\\s*["\']?([^"\'\\s>]+)','i'))||[])[1])||'';
  const tm=h.match(/<title[^>]*>([^<]*)/i);w.setTitle((tm&&tm[1].trim())||at('applicationname')||base(arg));
